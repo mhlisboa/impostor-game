@@ -100,3 +100,10 @@ Registrar cronologicamente o progresso, as decisões técnicas e os problemas pe
 - Removida `Textão` de "Internet e memes" (restaram 3 entradas).
 - Adicionadas 84 palavras novas (excluindo as 9 repetidas já presentes no banco: `Sushi`, `Harry Potter`, `O Rei Leão`, `Titanic`, `Game of Thrones`, `Breaking Bad`, `Stranger Things`, `Os Simpsons` e `Chaves`), distribuídas em "Comidas e bebidas" (+16, total 29), "Filmes e séries" (+6, total 19) e em 4 novas categorias oficiais: "Lugares" (22), "Animais" (11), "Objetos" (16) e "Lazer e atividades" (13). Total final: 135 palavras em 10 categorias oficiais.
 - `SEED_VERSION` elevado para `4`; `migrateWordBank` agora adiciona categorias oficiais novas ausentes em bancos antigos; `Preferences` ganhou `seedVersion` opcional e migração em `usePreferences` (repassada por `SetupPage`) para incluir as 4 novas categorias por padrão em dispositivos que já tinham preferências salvas.
+
+---
+
+## Documentação e capturas de tela (2026-12-23)
+
+- Criado `README.md` na raiz do repositório com apresentação do projeto, badges da stack, galeria de capturas de tela, funcionalidades implementadas, tecnologias, comandos de execução local, estrutura de pastas, roadmap e links para a documentação interna.
+- Capturadas 4 telas reais em viewport mobile (`390×844`) e salvas em `docs/screenshots/` (`01-home.png`, `02-setup.png`, `03-reveal.png`, `04-final.png`).
