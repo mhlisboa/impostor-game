@@ -43,6 +43,8 @@ export interface WordBankData {
 export type ImpostorMode = 'none' | 'hint' | 'different'
 
 export interface Preferences {
+  /** Versão do banco inicial já aplicada às categorias selecionadas por padrão. */
+  seedVersion?: number
   impostorCount: number
   mode: ImpostorMode
   categoryIds: string[]
