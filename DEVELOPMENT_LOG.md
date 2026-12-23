@@ -1,0 +1,87 @@
+# DEVELOPMENT_LOG.md — Registro de desenvolvimento
+
+> Fonte de verdade: [PROJECT.md](./PROJECT.md).
+
+## Finalidade
+
+Registrar cronologicamente o progresso, as decisões técnicas e os problemas pendentes de cada etapa do desenvolvimento.
+
+## Orientações
+
+- Uma entrada por etapa, com data, o que foi feito, validações executadas e pendências.
+- Registrar decisões técnicas relevantes e mudanças de escopo (somente com autorização).
+- Não avançar para outra etapa sem aprovação.
+
+---
+
+## Etapa 1 — Estrutura inicial do projeto (2026-12-04)
+
+### Realizado
+- Workspace inspecionado: continha apenas `PROJECT.md`, preservado sem alterações.
+- Projeto React + TypeScript + Vite criado manualmente na raiz (o gerador `create vite` produziu o template errado em modo não interativo).
+- Tailwind CSS v4 configurado via plugin `@tailwindcss/vite` (sem arquivo de config; tema em `@theme` no CSS).
+- TypeScript em modo `strict` (+ `noUncheckedIndexedAccess`, `noUnused*`).
+- ESLint 10 (flat config) com `typescript-eslint`, `react-hooks` e `react-refresh`.
+- Lucide React instalado e usado no ícone da tela temporária.
+- Estrutura de pastas criada conforme PROJECT.md §11 (com `.gitkeep` nas pastas vazias).
+- Estilos globais, variáveis CSS e tema escuro padrão em `src/index.css` (cores, fonte, raio, safe areas, `prefers-reduced-motion`).
+- Tela temporária responsiva "Impostor" em `src/pages/PlaceholderPage.tsx`.
+- Criados `GAME_RULES.md`, `WORD_BANK.md` e este arquivo, apenas com finalidade e orientações.
+- Repositório git inicializado (sem commits).
+
+### Decisões técnicas
+- TypeScript fixado em `~5.9` (a versão 7 do template padrão ainda não é garantida como compatível com `typescript-eslint`).
+- Tema escuro aplicado por padrão (`class="dark"`, `color-scheme: dark`); sem alternância de tema nesta etapa.
+- Sem biblioteca de roteamento, estado ou PWA nesta etapa.
+
+### Validações
+- `npm install`: ok, 0 vulnerabilidades.
+- `npm run typecheck`: ok.
+- `npm run lint`: ok, sem avisos.
+- `npm run build`: ok.
+
+### Pendências
+- Nenhuma técnica. Decisões de jogo pendentes permanecem as listadas em PROJECT.md §15 (não presumidas).
+- Aguardando aprovação para a próxima etapa.
+
+---
+
+## Etapa 2 — Estrutura funcional e preparação da partida (2026-12-04)
+
+### Realizado
+- **Tela inicial** com identidade própria (logo, tipografia, brilho de fundo), botão "Iniciar partida" e acessos a Jogadores, Palavras e Configurações.
+- **Jogadores**: adicionar, editar, excluir; persistência em LocalStorage; nomes duplicados bloqueados (ignora maiúsculas, acentos e espaços).
+- **Configuração da partida**: seleção de favoritos, participantes temporários (não salvos), reordenação por arrastar e soltar (Pointer Events, mouse e toque; setas no teclado), embaralhar, restaurar ordem anterior, quantidade de impostores (1 a jogadores − 1), modalidade e categorias (múltiplas). Validação em tempo real.
+- **Banco de palavras**: tipos, seed inicial (81 palavras em 6 categorias, redação própria), persistência, gerenciamento (ativar/desativar categorias, criar/excluir categorias personalizadas, adicionar/editar/excluir palavras).
+- **Modalidades**: sem palavra, com dica e palavra diferente. Dica e palavra relacionada são campos opcionais por palavra; se nenhuma palavra elegível existir, a validação informa o que preencher.
+- **Distribuição**: tela "Partida pronta" (sem revelar a palavra) → passagem (só o nome) → revelação individual → ocultar e passar → "Todos já receberam", sem votação, cronômetro ou resultado.
+- **Configurações**: restaurar banco de palavras, apagar jogadores, restaurar preferências (todos com confirmação).
+
+### Decisões técnicas
+- Navegação por estado (`useState`), sem biblioteca de rotas.
+- Sessão da partida somente em memória; nunca persistida.
+- A informação secreta só é renderizada na fase de revelação; ao perder o foco/visibilidade durante a revelação ela é ocultada.
+- Botão de revelar fica desabilitado ~0,7 s após cada passagem, evitando toque duplo acidental.
+- Sorteio com `crypto.getRandomValues`; ids próprios, sem dependências novas.
+- Lógica em `features/game/engine.ts`, pura e independente de interface.
+- Provisórios (não decididos no PROJECT.md §15): modo padrão "Sem palavra"; na modalidade "palavra diferente" o impostor não é informado de seu papel; mínimo de 2 participantes. Registrados em GAME_RULES.md.
+
+### Validações
+- `tsc -b`, `eslint .` e `vite build`: sem erros.
+- Script de teste do motor (fora do repositório): 900 sorteios nas 3 modalidades (papéis, número de impostores, ordem, conteúdo revelado), validações e nomes duplicados — todos OK.
+- Teste ponta a ponta no navegador em 360×640: fluxo completo nas 3 modalidades, persistência após recarregar, arrastar e soltar. Sem overflow horizontal.
+- Problemas encontrados e corrigidos: switches de categoria com 28 px de altura (agora área de toque de 44 px), botão "Ordem anterior" quebrando linha, nome acessível do título, altura da tela "Partida pronta".
+
+### Pendências
+- Decisões do PROJECT.md §15 (nome definitivo, modo padrão, comportamento das dicas, regras de vitória/empate/múltiplos impostores) — bloqueiam discussão, votação e resultado.
+- Conteúdo/curadoria do banco definitivo; categorias sugeridas ainda sem palavras.
+- Fora desta etapa: grupos de favoritos, renomear categorias, packs (importar/exportar), PWA, IndexedDB.
+- Botão voltar do navegador/celular não navega entre telas (navegação por estado).
+
+---
+
+## Correções pós-Etapa 2 (2026-12-04)
+
+- **Internet e memes**: lista substituída por 32 entradas mais específicas e divertidas (gírias, comportamentos e situações da internet, memes), de redação própria. Os sites sugeridos foram consultados apenas como inspiração de estilo; nenhuma lista foi copiada. Migração automática (`seedVersion` 2) atualiza o banco já salvo sem apagar palavras ou categorias do usuário.
+- **Final da distribuição**: a tela "Todos já receberam!" agora tem "Revelar o impostor". A revelação mostra uma animação de suspense (~2 s) e depois o(s) impostor(es) com animação, a palavra da rodada e o que o impostor recebeu (dica, palavra diferente ou nenhuma palavra, conforme a modalidade). Ao final: "Nova partida" e "Voltar ao início". Não inclui votação, vencedores nem cronômetro (etapa posterior).
+- Validação: `tsc -b`, `eslint .` e `vite build` sem erros.
