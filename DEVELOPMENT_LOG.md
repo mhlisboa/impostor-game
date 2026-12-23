@@ -92,3 +92,11 @@ Registrar cronologicamente o progresso, as decisões técnicas e os problemas pe
 
 - Removidas as palavras solicitadas de "Internet e memes" (28 entradas; restaram 4, com "Pikachu surpreso" renomeado para "Pikachu" e `relatedText` ajustados), "Cultura brasileira" (2 entradas; restaram 12), "Filmes e séries" (1 entrada; restaram 13), "Videogames" (5 entradas; restaram 10) e esvaziada "Situações e expressões" (0 entradas). Total final: 52 palavras.
 - `SEED_VERSION` elevado para `3` e `migrateWordBank` atualizado para migrar todas as categorias oficiais, preservando palavras e categorias do usuário e desativando categorias oficiais que ficarem vazias.
+
+---
+
+## Expansão do banco de palavras — seed v4 (2026-12-23)
+
+- Removida `Textão` de "Internet e memes" (restaram 3 entradas).
+- Adicionadas 84 palavras novas (excluindo as 9 repetidas já presentes no banco: `Sushi`, `Harry Potter`, `O Rei Leão`, `Titanic`, `Game of Thrones`, `Breaking Bad`, `Stranger Things`, `Os Simpsons` e `Chaves`), distribuídas em "Comidas e bebidas" (+16, total 29), "Filmes e séries" (+6, total 19) e em 4 novas categorias oficiais: "Lugares" (22), "Animais" (11), "Objetos" (16) e "Lazer e atividades" (13). Total final: 135 palavras em 10 categorias oficiais.
+- `SEED_VERSION` elevado para `4`; `migrateWordBank` agora adiciona categorias oficiais novas ausentes em bancos antigos; `Preferences` ganhou `seedVersion` opcional e migração em `usePreferences` (repassada por `SetupPage`) para incluir as 4 novas categorias por padrão em dispositivos que já tinham preferências salvas.

@@ -73,12 +73,13 @@ export default function SetupPage({
     .join(',')
   useEffect(() => {
     onPreferencesChange({
+      seedVersion: preferences.seedVersion,
       impostorCount,
       mode,
       categoryIds,
       participantFavoriteIds: favoriteIdsKey === '' ? [] : favoriteIdsKey.split(','),
     })
-  }, [impostorCount, mode, categoryIds, favoriteIdsKey, onPreferencesChange])
+  }, [preferences.seedVersion, impostorCount, mode, categoryIds, favoriteIdsKey, onPreferencesChange])
 
   const names = participants.map((p) => p.name)
 
