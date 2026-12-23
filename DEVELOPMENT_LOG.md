@@ -85,3 +85,10 @@ Registrar cronologicamente o progresso, as decisões técnicas e os problemas pe
 - **Internet e memes**: lista substituída por 32 entradas mais específicas e divertidas (gírias, comportamentos e situações da internet, memes), de redação própria. Os sites sugeridos foram consultados apenas como inspiração de estilo; nenhuma lista foi copiada. Migração automática (`seedVersion` 2) atualiza o banco já salvo sem apagar palavras ou categorias do usuário.
 - **Final da distribuição**: a tela "Todos já receberam!" agora tem "Revelar o impostor". A revelação mostra uma animação de suspense (~2 s) e depois o(s) impostor(es) com animação, a palavra da rodada e o que o impostor recebeu (dica, palavra diferente ou nenhuma palavra, conforme a modalidade). Ao final: "Nova partida" e "Voltar ao início". Não inclui votação, vencedores nem cronômetro (etapa posterior).
 - Validação: `tsc -b`, `eslint .` e `vite build` sem erros.
+
+---
+
+## Limpeza do banco de palavras — seed v3 (2026-12-23)
+
+- Removidas as palavras solicitadas de "Internet e memes" (28 entradas; restaram 4, com "Pikachu surpreso" renomeado para "Pikachu" e `relatedText` ajustados), "Cultura brasileira" (2 entradas; restaram 12), "Filmes e séries" (1 entrada; restaram 13), "Videogames" (5 entradas; restaram 10) e esvaziada "Situações e expressões" (0 entradas). Total final: 52 palavras.
+- `SEED_VERSION` elevado para `3` e `migrateWordBank` atualizado para migrar todas as categorias oficiais, preservando palavras e categorias do usuário e desativando categorias oficiais que ficarem vazias.
