@@ -1,0 +1,84 @@
+import { useState } from 'react'
+import Button from '../components/Button.tsx'
+import ConfirmDialog from '../components/ConfirmDialog.tsx'
+import Screen from '../components/Screen.tsx'
+import ScreenHeader from '../components/ScreenHeader.tsx'
+import Section from '../components/Section.tsx'
+
+interface Props {
+  onResetWords: () => void
+  onResetPlayers: () => void
+  onResetPreferences: () => void
+  onBack: () => void
+}
+
+type Action = 'words' | 'players' | 'prefs'
+
+const COPY: Record<Action, { title: string; message: string; label: string }> = {
+  words: {
+    title: 'Restaurar banco de palavras?',
+    message:
+      'Todas as palavras e categorias personalizadas serão removidas e o banco inicial será restaurado.',
+    label: 'Restaurar',
+  },
+  players: {
+    title: 'Apagar jogadores salvos?',
+    message: 'Todos os jogadores favoritos serão excluídos deste aparelho.',
+    label: 'Apagar',
+  },
+  prefs: {
+    title: 'Restaurar preferências?',
+    message: 'As escolhas de partida (impostores, modalidade, categorias e participantes) voltarão ao padrão.',
+    label: 'Restaurar',
+  },
+}
+
+export default function SettingsPage({ onResetWords, onResetPlayers, onResetPreferences, onBack }: Props) {
+  const [pending, setPending] = useState<Action | null>(null)
+
+  function confirm() {
+    if (pending === 'words') onResetWords()
+    if (pending === 'players') onResetPlayers()
+    if (pending === 'prefs') onResetPreferences()
+    setPending(null)
+  }
+
+  return (
+    <Screen>
+      <ScreenHeader title="Configurações" onBack={onBack} />
+
+      <Section
+        title="Dados salvos"
+        description="Tudo fica armazenado apenas neste aparelho, sem conta e sem servidor."
+      >
+        <div className="flex flex-col gap-3">
+          <Button variant="danger" fullWidth onClick={() => setPending('words')}>
+            Restaurar banco de palavras
+          </Button>
+          <Button variant="danger" fullWidth onClick={() => setPending('players')}>
+            Apagar jogadores salvos
+          </Button>
+          <Button variant="danger" fullWidth onClick={() => setPending('prefs')}>
+            Restaurar preferências de partida
+          </Button>
+        </div>
+      </Section>
+
+      <Section title="Aparência">
+        <p className="rounded-2xl border border-border bg-surface p-4 text-fg-muted">
+          Tema escuro (padrão). Outras opções serão avaliadas futuramente.
+        </p>
+      </Section>
+
+      {pending && (
+        <ConfirmDialog
+          title={COPY[pending].title}
+          message={COPY[pending].message}
+          confirmLabel={COPY[pending].label}
+          onCancel={() => setPending(null)}
+          onConfirm={confirm}
+        />
+      )}
+    </Screen>
+  )
+}
