@@ -22,7 +22,7 @@ export default function HomePage({
 }: Props) {
   return (
     <Screen className="justify-between">
-      <div className="flex flex-1 flex-col items-center justify-center gap-6 py-6 text-center">
+      <div className="flex flex-1 flex-col items-center justify-center gap-6 py-4 text-center">
         <Logo />
         <div>
           <h1 aria-label="Impostor" className="text-5xl font-black tracking-tight sm:text-6xl">
@@ -63,6 +63,18 @@ export default function HomePage({
           </Button>
         )}
       </nav>
+
+      <footer className="mt-3 text-center text-xs text-fg-muted/70">
+        Feito por{' '}
+        <a
+          href="https://github.com/mhlisboa"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-medium text-fg-muted underline-offset-2 transition hover:text-fg hover:underline"
+        >
+          @mhlisboa
+        </a>
+      </footer>
     </Screen>
   )
 }
