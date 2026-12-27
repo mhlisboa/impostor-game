@@ -133,3 +133,12 @@ Registrar cronologicamente o progresso, as decisões técnicas e os problemas pe
 - Criado `src/utils/sound.ts` com `playRevealDrumroll` e `REVEAL_SUSPENSE_MS = 2200`, sintetizando rufar de caixa em crescendo + impacto grave e prato via Web Audio API (100% offline, sem dependências externas, compatível com Safari/iOS).
 - Disparado sincronamente no toque do botão "Revelar o impostor" em `DistributionPage.tsx` com parada segura ao sair/desmontar e duração sincronizada com `FinalReveal.tsx`.
 - Adicionada preferência `soundEnabled` (padrão `true`) em `Preferences`/`usePreferences`/`SetupPage` e controle **Som na revelação** em `SettingsPage.tsx`.
+
+---
+
+## Áudio real de revelação via ElevenLabs (2026-12-27)
+
+- Substituída a síntese Web Audio de `src/utils/sound.ts` pelo arquivo `public/sounds/reveal-drumroll.mp3` (2,00 s, gerado na ElevenLabs), com `HTMLAudioElement` singleton e pré-carregamento em `DistributionPage.tsx` na tela "Todos já receberam!".
+- `REVEAL_SUSPENSE_MS` ajustado para `1100` ms para sincronizar a revelação do impostor com o pico do prato (~1,06 s).
+- `vite.config.ts` atualizado para incluir `sounds/reveal-drumroll.mp3` e `*.mp3` no precache offline do PWA.
+- Adicionados créditos à ElevenLabs em `SettingsPage.tsx` e `README.md`.

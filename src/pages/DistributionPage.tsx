@@ -5,7 +5,7 @@ import FinalReveal from './FinalReveal.tsx'
 import Screen from '../components/Screen.tsx'
 import type { GameSession } from '../features/game/engine.ts'
 import { modeLabel } from '../features/game/modes.ts'
-import { playRevealDrumroll, REVEAL_SUSPENSE_MS } from '../utils/sound.ts'
+import { playRevealDrumroll, preloadRevealSound } from '../utils/sound.ts'
 
 interface Props {
   session: GameSession
@@ -38,6 +38,12 @@ export default function DistributionPage({ session, soundEnabled, onBackToSetup,
       stopSoundRef.current = null
     }
   }, [])
+
+  useEffect(() => {
+    if (phase.step === 'done' && soundEnabled) {
+      preloadRevealSound()
+    }
+  }, [phase.step, soundEnabled])
 
   const handleBackToSetup = () => {
     stopSoundRef.current?.()
@@ -188,7 +194,7 @@ export default function DistributionPage({ session, soundEnabled, onBackToSetup,
           onClick={() => {
             if (soundEnabled) {
               stopSoundRef.current?.()
-              stopSoundRef.current = playRevealDrumroll(REVEAL_SUSPENSE_MS)
+              stopSoundRef.current = playRevealDrumroll()
             }
             setPhase({ step: 'final' })
           }}

@@ -81,7 +81,9 @@ export default function SettingsPage({
         <div className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-surface px-4 py-3">
           <div className="min-w-0">
             <p className="font-semibold">Som na revelação</p>
-            <p className="text-sm text-fg-muted">Tambores de suspense ao revelar o impostor</p>
+            <p className="text-sm text-fg-muted">
+              Tambores de suspense ao revelar o impostor (áudio via ElevenLabs)
+            </p>
           </div>
           <button
             type="button"

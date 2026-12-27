@@ -125,3 +125,7 @@ src/
 - [GAME_RULES.md](./GAME_RULES.md) — Regras confirmadas e comportamentos provisórios
 - [WORD_BANK.md](./WORD_BANK.md) — Direção editorial e estado atual do banco de palavras
 - [DEVELOPMENT_LOG.md](./DEVELOPMENT_LOG.md) — Histórico cronológico do desenvolvimento
+
+## Créditos
+
+- Efeito sonoro de tambores na revelação gerado com a [ElevenLabs](https://elevenlabs.io/).
