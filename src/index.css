@@ -77,6 +77,15 @@
 }
 
 @layer base {
+  html {
+    background-color: var(--color-bg);
+  }
+
+  html,
+  body {
+    overscroll-behavior-y: none;
+  }
+
   html,
   body,
   #root {

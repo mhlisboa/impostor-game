@@ -107,3 +107,13 @@ Registrar cronologicamente o progresso, as decisões técnicas e os problemas pe
 
 - Criado `README.md` na raiz do repositório com apresentação do projeto, badges da stack, galeria de capturas de tela, funcionalidades implementadas, tecnologias, comandos de execução local, estrutura de pastas, roadmap e links para a documentação interna.
 - Capturadas 4 telas reais em viewport mobile (`390×844`) e salvas em `docs/screenshots/` (`01-home.png`, `02-setup.png`, `03-reveal.png`, `04-final.png`).
+
+---
+
+## Suporte a PWA e funcionamento offline (2026-12-27)
+
+- Instalado `vite-plugin-pwa` (devDependency) e configurado em `vite.config.ts` com `registerType: 'autoUpdate'`, manifesto completo (`display: 'standalone'`, `orientation: 'portrait'`, `theme_color`/`background_color: '#0b0b12'`) e precache Workbox (`cleanupOutdatedCaches`, `clientsClaim`, `skipWaiting`).
+- Criados `public/icon.svg` e atualizado `public/favicon.svg` com a identidade visual do app (`VenetianMask`).
+- Gerados os ícones PNG/ICO em `public/`: `pwa-64x64.png`, `pwa-192x192.png`, `pwa-512x512.png`, `maskable-icon-512x512.png`, `apple-touch-icon-180x180.png` e `favicon.ico`.
+- Atualizados `index.html` (meta tags iOS/Android standalone e links de ícones) e `src/index.css` (cor de fundo no `html` e `overscroll-behavior-y: none`).
+- `README.md` atualizado com suporte a PWA/offline.

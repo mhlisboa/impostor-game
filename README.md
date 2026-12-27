@@ -54,6 +54,7 @@
 - **Banco de palavras personalizável:** 135 palavras em 10 categorias oficiais (com dica e palavra relacionada), ativação/desativação de categorias e criação, edição e exclusão de palavras e categorias personalizadas.
 - **Revelação final animada:** tela de suspense seguida pela revelação do(s) impostor(es), da palavra secreta e do que o impostor recebeu na rodada.
 - **100% local e sem cadastro:** todos os dados (jogadores, banco de palavras e preferências) ficam no `localStorage`, com opção de restauração nas configurações.
+- **PWA instalável e offline:** funciona offline após o primeiro carregamento e pode ser instalado em tela cheia na Tela de Início do iPhone (Safari → Compartilhar → *Adicionar à Tela de Início*) ou no Android (Chrome → *Instalar app*).
 
 ## Tecnologias
 
@@ -114,7 +115,7 @@ src/
 - [ ] Votação manual e votação secreta pelo celular
 - [ ] Importação e exportação de packs de palavras em JSON
 - [ ] Grupos de jogadores favoritos
-- [ ] Suporte a PWA e funcionamento offline completo
+- [x] Suporte a PWA e funcionamento offline completo
 
 ## Documentação
 
