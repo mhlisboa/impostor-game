@@ -50,4 +50,6 @@ export interface Preferences {
   categoryIds: string[]
   /** Favoritos selecionados para a próxima partida, na ordem escolhida. */
   participantFavoriteIds: string[]
+  /** Reproduz som de tambores de suspense na revelação do impostor. */
+  soundEnabled?: boolean
 }

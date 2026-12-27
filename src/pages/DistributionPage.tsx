@@ -1,13 +1,15 @@
 import { ArrowRight, Eye, EyeOff, Home, PartyPopper, Play, Smartphone } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Button from '../components/Button.tsx'
 import FinalReveal from './FinalReveal.tsx'
 import Screen from '../components/Screen.tsx'
 import type { GameSession } from '../features/game/engine.ts'
 import { modeLabel } from '../features/game/modes.ts'
+import { playRevealDrumroll, REVEAL_SUSPENSE_MS } from '../utils/sound.ts'
 
 interface Props {
   session: GameSession
+  soundEnabled: boolean
   onBackToSetup: () => void
   onHome: () => void
 }
@@ -25,9 +27,29 @@ type Phase =
  * - a tela de passagem (`handoff`) mostra apenas o nome de quem vai receber;
  * - se o app perder o foco durante a revelação, a informação é ocultada.
  */
-export default function DistributionPage({ session, onBackToSetup, onHome }: Props) {
+export default function DistributionPage({ session, soundEnabled, onBackToSetup, onHome }: Props) {
   const [phase, setPhase] = useState<Phase>({ step: 'ready' })
+  const stopSoundRef = useRef<(() => void) | null>(null)
   const total = session.participants.length
+
+  useEffect(() => {
+    return () => {
+      stopSoundRef.current?.()
+      stopSoundRef.current = null
+    }
+  }, [])
+
+  const handleBackToSetup = () => {
+    stopSoundRef.current?.()
+    stopSoundRef.current = null
+    onBackToSetup()
+  }
+
+  const handleHome = () => {
+    stopSoundRef.current?.()
+    stopSoundRef.current = null
+    onHome()
+  }
 
   useEffect(() => {
     if (phase.step !== 'reveal') return
@@ -144,7 +166,7 @@ export default function DistributionPage({ session, onBackToSetup, onHome }: Pro
   }
 
   if (phase.step === 'final') {
-    return <FinalReveal key="final" session={session} onNewGame={onBackToSetup} onHome={onHome} />
+    return <FinalReveal key="final" session={session} onNewGame={handleBackToSetup} onHome={handleHome} />
   }
 
   return (
@@ -163,12 +185,18 @@ export default function DistributionPage({ session, onBackToSetup, onHome }: Pro
           fullWidth
           variant="primary"
           size="lg"
-          onClick={() => setPhase({ step: 'final' })}
+          onClick={() => {
+            if (soundEnabled) {
+              stopSoundRef.current?.()
+              stopSoundRef.current = playRevealDrumroll(REVEAL_SUSPENSE_MS)
+            }
+            setPhase({ step: 'final' })
+          }}
           icon={<Eye className="size-6" aria-hidden="true" />}
         >
           {session.impostorCount === 1 ? 'Revelar o impostor' : 'Revelar os impostores'}
         </Button>
-        <Button fullWidth variant="ghost" onClick={onHome} icon={<Home className="size-5" aria-hidden="true" />}>
+        <Button fullWidth variant="ghost" onClick={handleHome} icon={<Home className="size-5" aria-hidden="true" />}>
           Encerrar e voltar ao início
         </Button>
       </div>

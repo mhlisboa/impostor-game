@@ -9,6 +9,8 @@ import Section from '../components/Section.tsx'
 interface Props {
   isInstalled: boolean
   onInstall: () => void
+  soundEnabled: boolean
+  onToggleSound: () => void
   onResetWords: () => void
   onResetPlayers: () => void
   onResetPreferences: () => void
@@ -39,6 +41,8 @@ const COPY: Record<Action, { title: string; message: string; label: string }> = 
 export default function SettingsPage({
   isInstalled,
   onInstall,
+  soundEnabled,
+  onToggleSound,
   onResetWords,
   onResetPlayers,
   onResetPreferences,
@@ -71,6 +75,31 @@ export default function SettingsPage({
             Adicionar à Tela de Início
           </Button>
         )}
+      </Section>
+
+      <Section title="Som">
+        <div className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-surface px-4 py-3">
+          <div className="min-w-0">
+            <p className="font-semibold">Som na revelação</p>
+            <p className="text-sm text-fg-muted">Tambores de suspense ao revelar o impostor</p>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={soundEnabled}
+            aria-label={`Som na revelação ${soundEnabled ? 'ativado' : 'desativado'}`}
+            onClick={onToggleSound}
+            className="flex h-11 w-14 shrink-0 items-center justify-center"
+          >
+            <span
+              className={`relative block h-7 w-12 rounded-full transition ${soundEnabled ? 'bg-accent' : 'bg-border'}`}
+            >
+              <span
+                className={`absolute top-1 left-1 size-5 rounded-full bg-white transition-transform ${soundEnabled ? 'translate-x-5' : ''}`}
+              />
+            </span>
+          </button>
+        </div>
       </Section>
 
       <Section

@@ -11,6 +11,7 @@ function defaultPreferences(): Preferences {
     mode: 'none',
     categoryIds: OFFICIAL_CATEGORY_IDS.filter((id) => id !== 'cat-situacoes'),
     participantFavoriteIds: [],
+    soundEnabled: true,
   }
 }
 
@@ -23,6 +24,7 @@ function isPreferences(v: unknown): v is Preferences {
   const p = v as Record<string, unknown>
   return (
     (p.seedVersion === undefined || typeof p.seedVersion === 'number') &&
+    (p.soundEnabled === undefined || typeof p.soundEnabled === 'boolean') &&
     typeof p.impostorCount === 'number' &&
     (p.mode === 'none' || p.mode === 'hint' || p.mode === 'different') &&
     isStringArray(p.categoryIds) &&

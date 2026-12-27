@@ -24,6 +24,7 @@ export default function App() {
   const playersApi = usePlayers()
   const wordBank = useWordBank()
   const { preferences, setPreferences, reset: resetPreferences } = usePreferences()
+  const soundEnabled = preferences.soundEnabled ?? true
 
   const goHome = () => {
     setSession(null)
@@ -60,6 +61,10 @@ export default function App() {
         <SettingsPage
           isInstalled={install.isInstalled}
           onInstall={() => void handleInstall()}
+          soundEnabled={soundEnabled}
+          onToggleSound={() =>
+            setPreferences((p) => ({ ...p, soundEnabled: !(p.soundEnabled ?? true) }))
+          }
           onResetWords={wordBank.reset}
           onResetPlayers={playersApi.reset}
           onResetPreferences={resetPreferences}
@@ -84,7 +89,13 @@ export default function App() {
       break
     case 'game':
       content = session ? (
-        <DistributionPage key={session.id} session={session} onBackToSetup={goSetup} onHome={goHome} />
+        <DistributionPage
+          key={session.id}
+          session={session}
+          soundEnabled={soundEnabled}
+          onBackToSetup={goSetup}
+          onHome={goHome}
+        />
       ) : null
       break
     default:

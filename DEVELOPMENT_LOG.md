@@ -125,3 +125,11 @@ Registrar cronologicamente o progresso, as decisões técnicas e os problemas pe
 - Criado `src/hooks/useInstallPrompt.ts` (captura `beforeinstallprompt` no Android/Chrome/Edge, detecta iOS e modo `standalone`, escuta `appinstalled` e `change` de `display-mode`).
 - Criado `src/components/InstallDialog.tsx` com guia passo a passo em 3 toques para iOS/Safari e instruções para Android/desktop, fechando por botão, clique fora ou `Escape`.
 - Adicionado o botão **Adicionar à Tela de Início** na tela inicial (`HomePage.tsx`) e na nova seção **Aplicativo** em `SettingsPage.tsx`, conectado via `App.tsx`; o atalho é ocultado automaticamente quando o app já está instalado em modo `standalone`.
+
+---
+
+## Som de tambores de suspense na revelação (2026-12-27)
+
+- Criado `src/utils/sound.ts` com `playRevealDrumroll` e `REVEAL_SUSPENSE_MS = 2200`, sintetizando rufar de caixa em crescendo + impacto grave e prato via Web Audio API (100% offline, sem dependências externas, compatível com Safari/iOS).
+- Disparado sincronamente no toque do botão "Revelar o impostor" em `DistributionPage.tsx` com parada segura ao sair/desmontar e duração sincronizada com `FinalReveal.tsx`.
+- Adicionada preferência `soundEnabled` (padrão `true`) em `Preferences`/`usePreferences`/`SetupPage` e controle **Som na revelação** em `SettingsPage.tsx`.

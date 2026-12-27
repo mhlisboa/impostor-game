@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import Button from '../components/Button.tsx'
 import Screen from '../components/Screen.tsx'
 import type { GameSession } from '../features/game/engine.ts'
+import { REVEAL_SUSPENSE_MS } from '../utils/sound.ts'
 
 interface Props {
   session: GameSession
@@ -10,14 +11,12 @@ interface Props {
   onHome: () => void
 }
 
-const SUSPENSE_MS = 2000
-
 /** Final da distribuição: suspense animado seguido da revelação dos impostores e da(s) palavra(s). */
 export default function FinalReveal({ session, onNewGame, onHome }: Props) {
   const [stage, setStage] = useState<'suspense' | 'shown'>('suspense')
 
   useEffect(() => {
-    const t = window.setTimeout(() => setStage('shown'), SUSPENSE_MS)
+    const t = window.setTimeout(() => setStage('shown'), REVEAL_SUSPENSE_MS)
     return () => window.clearTimeout(t)
   }, [])
 
