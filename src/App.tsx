@@ -1,8 +1,10 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
+import InstallDialog from './components/InstallDialog.tsx'
 import type { GameSession } from './features/game/engine.ts'
 import { usePreferences } from './features/game/usePreferences.ts'
 import { usePlayers } from './features/players/usePlayers.ts'
 import { useWordBank } from './features/words/useWordBank.ts'
+import { useInstallPrompt } from './hooks/useInstallPrompt.ts'
 import DistributionPage from './pages/DistributionPage.tsx'
 import HomePage from './pages/HomePage.tsx'
 import PlayersPage from './pages/PlayersPage.tsx'
@@ -16,7 +18,9 @@ export default function App() {
   const [screen, setScreen] = useState<Screen>('home')
   /** Sessão apenas em memória: nunca persistida (PROJECT.md §8). */
   const [session, setSession] = useState<GameSession | null>(null)
+  const [installGuideOpen, setInstallGuideOpen] = useState(false)
 
+  const install = useInstallPrompt()
   const playersApi = usePlayers()
   const wordBank = useWordBank()
   const { preferences, setPreferences, reset: resetPreferences } = usePreferences()
@@ -30,9 +34,15 @@ export default function App() {
     setScreen('setup')
   }
 
+  async function handleInstall() {
+    const result = await install.triggerInstall()
+    if (result === 'guide') setInstallGuideOpen(true)
+  }
+
+  let content: ReactNode
   switch (screen) {
     case 'players':
-      return (
+      content = (
         <PlayersPage
           players={playersApi.players}
           onAdd={playersApi.addPlayer}
@@ -41,19 +51,24 @@ export default function App() {
           onBack={goHome}
         />
       )
+      break
     case 'words':
-      return <WordsPage api={wordBank} onBack={goHome} />
+      content = <WordsPage api={wordBank} onBack={goHome} />
+      break
     case 'settings':
-      return (
+      content = (
         <SettingsPage
+          isInstalled={install.isInstalled}
+          onInstall={() => void handleInstall()}
           onResetWords={wordBank.reset}
           onResetPlayers={playersApi.reset}
           onResetPreferences={resetPreferences}
           onBack={goHome}
         />
       )
+      break
     case 'setup':
-      return (
+      content = (
         <SetupPage
           players={playersApi.players}
           bank={wordBank.bank}
@@ -66,21 +81,31 @@ export default function App() {
           onBack={goHome}
         />
       )
+      break
     case 'game':
-      if (session) {
-        return (
-          <DistributionPage key={session.id} session={session} onBackToSetup={goSetup} onHome={goHome} />
-        )
-      }
-      return null
+      content = session ? (
+        <DistributionPage key={session.id} session={session} onBackToSetup={goSetup} onHome={goHome} />
+      ) : null
+      break
     default:
-      return (
+      content = (
         <HomePage
           onStart={goSetup}
           onPlayers={() => setScreen('players')}
           onWords={() => setScreen('words')}
           onSettings={() => setScreen('settings')}
+          showInstall={!install.isInstalled}
+          onInstall={() => void handleInstall()}
         />
       )
   }
+
+  return (
+    <>
+      {content}
+      {installGuideOpen && (
+        <InstallDialog isIos={install.isIos} onClose={() => setInstallGuideOpen(false)} />
+      )}
+    </>
+  )
 }

@@ -1,4 +1,4 @@
-import { Play, Settings, Text, Users } from 'lucide-react'
+import { Download, Play, Settings, Text, Users } from 'lucide-react'
 import Button from '../components/Button.tsx'
 import Logo from '../components/Logo.tsx'
 import Screen from '../components/Screen.tsx'
@@ -8,12 +8,21 @@ interface Props {
   onPlayers: () => void
   onWords: () => void
   onSettings: () => void
+  showInstall: boolean
+  onInstall: () => void
 }
 
-export default function HomePage({ onStart, onPlayers, onWords, onSettings }: Props) {
+export default function HomePage({
+  onStart,
+  onPlayers,
+  onWords,
+  onSettings,
+  showInstall,
+  onInstall,
+}: Props) {
   return (
     <Screen className="justify-between">
-      <div className="flex flex-1 flex-col items-center justify-center gap-6 py-8 text-center">
+      <div className="flex flex-1 flex-col items-center justify-center gap-6 py-6 text-center">
         <Logo />
         <div>
           <h1 aria-label="Impostor" className="text-5xl font-black tracking-tight sm:text-6xl">
@@ -42,6 +51,17 @@ export default function HomePage({ onStart, onPlayers, onWords, onSettings }: Pr
             onClick={onSettings}
           />
         </div>
+        {showInstall && (
+          <Button
+            variant="ghost"
+            fullWidth
+            onClick={onInstall}
+            icon={<Download className="size-4" aria-hidden="true" />}
+            className="text-sm text-fg-muted"
+          >
+            Adicionar à Tela de Início
+          </Button>
+        )}
       </nav>
     </Screen>
   )

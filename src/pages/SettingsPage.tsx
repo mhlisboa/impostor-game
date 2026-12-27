@@ -1,3 +1,4 @@
+import { Download } from 'lucide-react'
 import { useState } from 'react'
 import Button from '../components/Button.tsx'
 import ConfirmDialog from '../components/ConfirmDialog.tsx'
@@ -6,6 +7,8 @@ import ScreenHeader from '../components/ScreenHeader.tsx'
 import Section from '../components/Section.tsx'
 
 interface Props {
+  isInstalled: boolean
+  onInstall: () => void
   onResetWords: () => void
   onResetPlayers: () => void
   onResetPreferences: () => void
@@ -33,7 +36,14 @@ const COPY: Record<Action, { title: string; message: string; label: string }> = 
   },
 }
 
-export default function SettingsPage({ onResetWords, onResetPlayers, onResetPreferences, onBack }: Props) {
+export default function SettingsPage({
+  isInstalled,
+  onInstall,
+  onResetWords,
+  onResetPlayers,
+  onResetPreferences,
+  onBack,
+}: Props) {
   const [pending, setPending] = useState<Action | null>(null)
 
   function confirm() {
@@ -46,6 +56,22 @@ export default function SettingsPage({ onResetWords, onResetPlayers, onResetPref
   return (
     <Screen>
       <ScreenHeader title="Configurações" onBack={onBack} />
+
+      <Section title="Aplicativo">
+        {isInstalled ? (
+          <p className="rounded-2xl border border-border bg-surface p-4 text-fg-muted">
+            Instalado na Tela de Início — pronto para uso offline.
+          </p>
+        ) : (
+          <Button
+            fullWidth
+            icon={<Download className="size-5" aria-hidden="true" />}
+            onClick={onInstall}
+          >
+            Adicionar à Tela de Início
+          </Button>
+        )}
+      </Section>
 
       <Section
         title="Dados salvos"

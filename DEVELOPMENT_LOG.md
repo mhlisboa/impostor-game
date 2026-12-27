@@ -117,3 +117,11 @@ Registrar cronologicamente o progresso, as decisões técnicas e os problemas pe
 - Gerados os ícones PNG/ICO em `public/`: `pwa-64x64.png`, `pwa-192x192.png`, `pwa-512x512.png`, `maskable-icon-512x512.png`, `apple-touch-icon-180x180.png` e `favicon.ico`.
 - Atualizados `index.html` (meta tags iOS/Android standalone e links de ícones) e `src/index.css` (cor de fundo no `html` e `overscroll-behavior-y: none`).
 - `README.md` atualizado com suporte a PWA/offline.
+
+---
+
+## Atalho "Adicionar à Tela de Início" (2026-12-27)
+
+- Criado `src/hooks/useInstallPrompt.ts` (captura `beforeinstallprompt` no Android/Chrome/Edge, detecta iOS e modo `standalone`, escuta `appinstalled` e `change` de `display-mode`).
+- Criado `src/components/InstallDialog.tsx` com guia passo a passo em 3 toques para iOS/Safari e instruções para Android/desktop, fechando por botão, clique fora ou `Escape`.
+- Adicionado o botão **Adicionar à Tela de Início** na tela inicial (`HomePage.tsx`) e na nova seção **Aplicativo** em `SettingsPage.tsx`, conectado via `App.tsx`; o atalho é ocultado automaticamente quando o app já está instalado em modo `standalone`.
