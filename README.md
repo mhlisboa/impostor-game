@@ -4,6 +4,8 @@
 
 **Party game web mobile-first para jogar em grupo com apenas um celular.**
 
+### [Jogar agora → impostor-game-omega-olive.vercel.app](https://impostor-game-omega-olive.vercel.app)
+
 ![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=111827)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?style=flat-square&logo=typescript&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-8-646CFF?style=flat-square&logo=vite&logoColor=white)
