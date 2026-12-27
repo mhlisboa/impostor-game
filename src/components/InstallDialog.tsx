@@ -26,7 +26,7 @@ export default function InstallDialog({ isIos, onClose }: Props) {
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-sm animate-fade-up rounded-card border border-border bg-surface p-5"
+        className="max-h-[85dvh] w-full max-w-sm animate-fade-up overflow-y-auto rounded-card border border-border bg-surface p-5"
       >
         <div className="flex items-center gap-3">
           <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-accent/15 text-accent">
@@ -74,6 +74,13 @@ export default function InstallDialog({ isIos, onClose }: Props) {
             </p>
             <ul className="mt-4 flex flex-col gap-3 text-sm">
               <li className="rounded-2xl bg-surface-2 p-3">
+                <strong className="block">iPhone / iPad (Safari)</strong>
+                <span className="text-fg-muted">
+                  Toque em <strong>Compartilhar</strong> → <strong>Adicionar à Tela de Início</strong>{' '}
+                  → <strong>Adicionar</strong>.
+                </span>
+              </li>
+              <li className="rounded-2xl bg-surface-2 p-3">
                 <strong className="block">Android (Chrome)</strong>
                 <span className="text-fg-muted">
                   Toque no menu <strong>⋮</strong> e escolha <strong>Instalar app</strong> ou{' '}
@@ -81,9 +88,10 @@ export default function InstallDialog({ isIos, onClose }: Props) {
                 </span>
               </li>
               <li className="rounded-2xl bg-surface-2 p-3">
-                <strong className="block">Computador (Chrome/Edge)</strong>
+                <strong className="block">Computador (Chrome / Edge / Safari)</strong>
                 <span className="text-fg-muted">
-                  Clique no ícone de instalação na barra de endereços do navegador.
+                  No Chrome ou Edge, clique no ícone de instalação na barra de endereços. No Safari
+                  (Mac), vá em <strong>Arquivo → Adicionar ao Dock</strong>.
                 </span>
               </li>
             </ul>

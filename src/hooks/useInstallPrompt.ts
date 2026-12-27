@@ -13,9 +13,11 @@ function detectInstalled(): boolean {
 
 function detectIos(): boolean {
   if (typeof window === 'undefined') return false
+  const ua = window.navigator.userAgent
   return (
-    /iphone|ipad|ipod/i.test(window.navigator.userAgent) ||
-    (window.navigator.platform === 'MacIntel' && window.navigator.maxTouchPoints > 1)
+    /iphone|ipad|ipod/i.test(ua) ||
+    ((window.navigator.platform === 'MacIntel' || /macintosh/i.test(ua)) &&
+      window.navigator.maxTouchPoints > 1)
   )
 }
 
