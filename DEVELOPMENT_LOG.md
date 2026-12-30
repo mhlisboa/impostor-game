@@ -142,3 +142,13 @@ Registrar cronologicamente o progresso, as decisões técnicas e os problemas pe
 - `REVEAL_SUSPENSE_MS` ajustado para `1100` ms para sincronizar a revelação do impostor com o pico do prato (~1,06 s).
 - `vite.config.ts` atualizado para incluir `sounds/reveal-drumroll.mp3` e `*.mp3` no precache offline do PWA.
 - Adicionados créditos à ElevenLabs em `SettingsPage.tsx` e `README.md`.
+
+---
+
+## Divulgação, SEO, compartilhamento e Analytics (2026-12-30)
+
+- Gerada imagem de capa `public/og-image.png` (`1200×630`) e adicionadas meta tags Open Graph e Twitter Card em `index.html` com URL absoluta para previews no WhatsApp e redes sociais.
+- Adicionados `public/robots.txt`, `public/sitemap.xml`, link `canonical` e dados estruturados JSON-LD (`WebApplication`) em `index.html`.
+- `vite.config.ts` configurado com `globIgnores: ['**/og-image.png']` para não precachear a imagem social no PWA.
+- Criado `src/utils/share.ts` (`navigator.share` com fallback de copiar link) e adicionado o botão **Compartilhar** em `HomePage.tsx` (lado a lado com **Instalar**) e em `SettingsPage.tsx`.
+- Instalado `@vercel/analytics` e conectado `<Analytics />` em `src/main.tsx`.

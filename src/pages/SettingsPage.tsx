@@ -1,10 +1,11 @@
-import { Download } from 'lucide-react'
-import { useState } from 'react'
+import { Check, Download, Share2 } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import Button from '../components/Button.tsx'
 import ConfirmDialog from '../components/ConfirmDialog.tsx'
 import Screen from '../components/Screen.tsx'
 import ScreenHeader from '../components/ScreenHeader.tsx'
 import Section from '../components/Section.tsx'
+import { shareApp } from '../utils/share.ts'
 
 interface Props {
   isInstalled: boolean
@@ -49,6 +50,23 @@ export default function SettingsPage({
   onBack,
 }: Props) {
   const [pending, setPending] = useState<Action | null>(null)
+  const [copied, setCopied] = useState(false)
+  const timerRef = useRef<number | null>(null)
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current)
+    }
+  }, [])
+
+  async function handleShare() {
+    const result = await shareApp()
+    if (result === 'copied') {
+      setCopied(true)
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current)
+      timerRef.current = window.setTimeout(() => setCopied(false), 2000)
+    }
+  }
 
   function confirm() {
     if (pending === 'words') onResetWords()
@@ -62,19 +80,34 @@ export default function SettingsPage({
       <ScreenHeader title="Configurações" onBack={onBack} />
 
       <Section title="Aplicativo">
-        {isInstalled ? (
-          <p className="rounded-2xl border border-border bg-surface p-4 text-fg-muted">
-            Instalado na Tela de Início — pronto para uso offline.
-          </p>
-        ) : (
+        <div className="flex flex-col gap-3">
+          {isInstalled ? (
+            <p className="rounded-2xl border border-border bg-surface p-4 text-fg-muted">
+              Instalado na Tela de Início — pronto para uso offline.
+            </p>
+          ) : (
+            <Button
+              fullWidth
+              icon={<Download className="size-5" aria-hidden="true" />}
+              onClick={onInstall}
+            >
+              Adicionar à Tela de Início
+            </Button>
+          )}
           <Button
             fullWidth
-            icon={<Download className="size-5" aria-hidden="true" />}
-            onClick={onInstall}
+            icon={
+              copied ? (
+                <Check className="size-5 text-success" aria-hidden="true" />
+              ) : (
+                <Share2 className="size-5" aria-hidden="true" />
+              )
+            }
+            onClick={() => void handleShare()}
           >
-            Adicionar à Tela de Início
+            {copied ? 'Link copiado!' : 'Compartilhar jogo'}
           </Button>
-        )}
+        </div>
       </Section>
 
       <Section title="Som">

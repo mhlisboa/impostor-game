@@ -1,7 +1,9 @@
-import { Download, Play, Settings, Text, Users } from 'lucide-react'
+import { Check, Download, Play, Settings, Share2, Text, Users } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import Button from '../components/Button.tsx'
 import Logo from '../components/Logo.tsx'
 import Screen from '../components/Screen.tsx'
+import { shareApp } from '../utils/share.ts'
 
 interface Props {
   onStart: () => void
@@ -20,6 +22,24 @@ export default function HomePage({
   showInstall,
   onInstall,
 }: Props) {
+  const [copied, setCopied] = useState(false)
+  const timerRef = useRef<number | null>(null)
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current)
+    }
+  }, [])
+
+  async function handleShare() {
+    const result = await shareApp()
+    if (result === 'copied') {
+      setCopied(true)
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current)
+      timerRef.current = window.setTimeout(() => setCopied(false), 2000)
+    }
+  }
+
   return (
     <Screen className="justify-between">
       <div className="flex flex-1 flex-col items-center justify-center gap-6 py-4 text-center">
@@ -51,15 +71,49 @@ export default function HomePage({
             onClick={onSettings}
           />
         </div>
-        {showInstall && (
+        {showInstall ? (
+          <div className="grid grid-cols-2 gap-2">
+            <Button
+              variant="ghost"
+              fullWidth
+              aria-label="Adicionar à Tela de Início"
+              onClick={onInstall}
+              icon={<Download className="size-4" aria-hidden="true" />}
+              className="text-sm text-fg-muted"
+            >
+              Instalar
+            </Button>
+            <Button
+              variant="ghost"
+              fullWidth
+              onClick={() => void handleShare()}
+              icon={
+                copied ? (
+                  <Check className="size-4 text-success" aria-hidden="true" />
+                ) : (
+                  <Share2 className="size-4" aria-hidden="true" />
+                )
+              }
+              className="text-sm text-fg-muted"
+            >
+              {copied ? 'Link copiado!' : 'Compartilhar'}
+            </Button>
+          </div>
+        ) : (
           <Button
             variant="ghost"
             fullWidth
-            onClick={onInstall}
-            icon={<Download className="size-4" aria-hidden="true" />}
+            onClick={() => void handleShare()}
+            icon={
+              copied ? (
+                <Check className="size-4 text-success" aria-hidden="true" />
+              ) : (
+                <Share2 className="size-4" aria-hidden="true" />
+              )
+            }
             className="text-sm text-fg-muted"
           >
-            Adicionar à Tela de Início
+            {copied ? 'Link copiado!' : 'Compartilhar jogo'}
           </Button>
         )}
       </nav>
