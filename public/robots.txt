@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://impostor-game-omega-olive.vercel.app/sitemap.xml
+Sitemap: https://jogarimpostor.vercel.app/sitemap.xml
