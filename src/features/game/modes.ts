@@ -1,4 +1,5 @@
-import type { ImpostorMode } from '../../types/index.ts'
+import { TRANSLATIONS } from '../../i18n/index.ts'
+import type { ImpostorMode, Locale } from '../../types/index.ts'
 
 export interface ModeInfo {
   id: ImpostorMode
@@ -6,20 +7,13 @@ export interface ModeInfo {
   description: string
 }
 
-export const MODES: readonly ModeInfo[] = [
-  { id: 'none', label: 'Sem palavra', description: 'O impostor não recebe a palavra secreta.' },
-  {
-    id: 'hint',
-    label: 'Com dica',
-    description: 'O impostor recebe uma dica relacionada à palavra secreta.',
-  },
-  {
-    id: 'different',
-    label: 'Palavra diferente',
-    description: 'O impostor recebe outra palavra, relacionada à dos demais.',
-  },
-]
+const MODE_IDS: readonly ImpostorMode[] = ['none', 'hint', 'different']
 
-export function modeLabel(mode: ImpostorMode): string {
-  return MODES.find((m) => m.id === mode)?.label ?? mode
+export function getModes(locale: Locale = 'pt'): readonly ModeInfo[] {
+  const modes = TRANSLATIONS[locale].modes
+  return MODE_IDS.map((id) => ({ id, label: modes[id].label, description: modes[id].description }))
+}
+
+export function modeLabel(mode: ImpostorMode, locale: Locale = 'pt'): string {
+  return TRANSLATIONS[locale].modes[mode].label
 }

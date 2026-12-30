@@ -1,9 +1,12 @@
+import { TRANSLATIONS } from '../i18n/index.ts'
+import type { Locale } from '../types/index.ts'
+
 /** Compartilha o link do jogo via folha nativa do celular, ou copia para a área de transferência. */
-export async function shareApp(): Promise<'shared' | 'copied' | 'cancelled' | 'failed'> {
+export async function shareApp(locale: Locale = 'pt'): Promise<'shared' | 'copied' | 'cancelled' | 'failed'> {
   if (typeof window === 'undefined') return 'failed'
   const url = window.location.origin
   const title = 'Impostor'
-  const text = 'Bora jogar Impostor! Só precisa de 1 celular na roda:'
+  const text = TRANSLATIONS[locale].share.text
 
   if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
     try {

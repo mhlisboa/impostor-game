@@ -1,7 +1,8 @@
 import { useCallback } from 'react'
 import { useLocalStorage } from '../../hooks/useLocalStorage.ts'
+import { TRANSLATIONS } from '../../i18n/index.ts'
 import { STORAGE_KEYS } from '../../services/storage.ts'
-import type { Participant, Player } from '../../types/index.ts'
+import type { Locale, Participant, Player } from '../../types/index.ts'
 import { MAX_NAME_LENGTH, cleanText, textKey } from '../../utils/text.ts'
 import { uid } from '../../utils/random.ts'
 
@@ -19,12 +20,17 @@ function isPlayers(v: unknown): v is Player[] {
 }
 
 /** Valida um nome contra uma lista de nomes existentes. Retorna a mensagem de erro, ou `null`. */
-export function validatePlayerName(name: string, existing: readonly string[]): string | null {
+export function validatePlayerName(
+  name: string,
+  existing: readonly string[],
+  locale: Locale = 'pt',
+): string | null {
+  const msgs = TRANSLATIONS[locale].players
   const cleaned = cleanText(name)
-  if (cleaned === '') return 'Digite um nome.'
-  if (cleaned.length > MAX_NAME_LENGTH) return `Use no máximo ${MAX_NAME_LENGTH} caracteres.`
+  if (cleaned === '') return msgs.errEmpty
+  if (cleaned.length > MAX_NAME_LENGTH) return msgs.errTooLong(MAX_NAME_LENGTH)
   const key = textKey(cleaned)
-  if (existing.some((n) => textKey(n) === key)) return 'Já existe um jogador com esse nome.'
+  if (existing.some((n) => textKey(n) === key)) return msgs.errDuplicate
   return null
 }
 
@@ -33,27 +39,31 @@ export function participantFromPlayer(player: Player): Participant {
 }
 
 /** Jogadores favoritos persistidos. */
-export function usePlayers() {
+export function usePlayers(locale: Locale = 'pt') {
   const [players, setPlayers] = useLocalStorage<Player[]>(STORAGE_KEYS.players, () => [], isPlayers)
 
   const addPlayer = useCallback(
     (name: string): string | null => {
-      const error = validatePlayerName(name, players.map((p) => p.name))
+      const error = validatePlayerName(name, players.map((p) => p.name), locale)
       if (error) return error
       setPlayers((list) => [...list, { id: uid('pl'), name: cleanText(name) }])
       return null
     },
-    [players, setPlayers],
+    [locale, players, setPlayers],
   )
 
   const renamePlayer = useCallback(
     (id: string, name: string): string | null => {
-      const error = validatePlayerName(name, players.filter((p) => p.id !== id).map((p) => p.name))
+      const error = validatePlayerName(
+        name,
+        players.filter((p) => p.id !== id).map((p) => p.name),
+        locale,
+      )
       if (error) return error
       setPlayers((list) => list.map((p) => (p.id === id ? { ...p, name: cleanText(name) } : p)))
       return null
     },
-    [players, setPlayers],
+    [locale, players, setPlayers],
   )
 
   const removePlayer = useCallback(

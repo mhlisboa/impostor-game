@@ -152,3 +152,12 @@ Registrar cronologicamente o progresso, as decisões técnicas e os problemas pe
 - `vite.config.ts` configurado com `globIgnores: ['**/og-image.png']` para não precachear a imagem social no PWA.
 - Criado `src/utils/share.ts` (`navigator.share` com fallback de copiar link) e adicionado o botão **Compartilhar** em `HomePage.tsx` (lado a lado com **Instalar**) e em `SettingsPage.tsx`.
 - Instalado `@vercel/analytics` e conectado `<Analytics />` em `src/main.tsx`.
+
+---
+
+## Suporte a Inglês (PT/EN) e modal "Como jogar" (2026-12-30)
+
+- Criado `src/i18n/index.ts` com detecção automática (`navigator.language`), dicionário completo e tipado para `pt` e `en`, `I18nProvider` e hook `useI18n`.
+- Criado `src/features/words/seedEn.ts` com 135 palavras em inglês nas mesmas 10 categorias oficiais; `src/features/words/seed.ts` ganhou `localizeWordBank` para trocar categorias e palavras oficiais ao mudar de idioma preservando dados criados pelo usuário e o estado ativo/inativo.
+- Criado `src/components/HowToPlayDialog.tsx` explicando os 4 passos da rodada e as 3 modalidades.
+- Todas as telas, validações, `shareApp` e componentes compartilhados foram traduzidos via `useI18n`. Adicionados o botão **Como jogar** e o seletor rápido **PT / EN** na tela inicial (`HomePage.tsx`) e em Configurações (`SettingsPage.tsx`).

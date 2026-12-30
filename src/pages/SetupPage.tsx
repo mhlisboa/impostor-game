@@ -13,8 +13,9 @@ import {
   validateSetup,
   type GameSession,
 } from '../features/game/engine.ts'
-import { MODES } from '../features/game/modes.ts'
+import { getModes } from '../features/game/modes.ts'
 import { participantFromPlayer, validatePlayerName } from '../features/players/usePlayers.ts'
+import { useI18n } from '../i18n/index.ts'
 import type {
   ImpostorMode,
   Participant,
@@ -49,6 +50,10 @@ export default function SetupPage({
   onStart,
   onBack,
 }: Props) {
+  const { locale, t } = useI18n()
+  const modes = getModes(locale)
+  const caseLocale = locale === 'pt' ? 'pt-BR' : 'en-US'
+
   const [participants, setParticipants] = useState<Participant[]>(() =>
     initialParticipants(players, preferences.participantFavoriteIds),
   )
@@ -64,9 +69,9 @@ export default function SetupPage({
   const impostors = Math.min(Math.max(impostorCount, 1), maxImp)
 
   const input = { participants, impostorCount: impostors, mode, categoryIds: effectiveCategoryIds }
-  const errors = validateSetup(input, bank)
+  const errors = validateSetup(input, bank, locale)
 
-  // Persiste as preferências escolhidas.
+  // Persiste as preferências escolhidas preservando metadados (seedVersion, soundEnabled, locale).
   const favoriteIdsKey = participants
     .map((p) => p.favoriteId)
     .filter((id): id is string => id !== undefined)
@@ -75,12 +80,22 @@ export default function SetupPage({
     onPreferencesChange({
       seedVersion: preferences.seedVersion,
       soundEnabled: preferences.soundEnabled,
+      locale: preferences.locale,
       impostorCount,
       mode,
       categoryIds,
       participantFavoriteIds: favoriteIdsKey === '' ? [] : favoriteIdsKey.split(','),
     })
-  }, [preferences.seedVersion, preferences.soundEnabled, impostorCount, mode, categoryIds, favoriteIdsKey, onPreferencesChange])
+  }, [
+    preferences.seedVersion,
+    preferences.soundEnabled,
+    preferences.locale,
+    impostorCount,
+    mode,
+    categoryIds,
+    favoriteIdsKey,
+    onPreferencesChange,
+  ])
 
   const names = participants.map((p) => p.name)
 
@@ -102,7 +117,7 @@ export default function SetupPage({
   }
 
   function addTemporary(name: string): string | null {
-    const error = validatePlayerName(name, names)
+    const error = validatePlayerName(name, names, locale)
     if (error) return error
     changeMembers([...participants, { id: uid('p'), name: cleanText(name) }])
     return null
@@ -112,8 +127,7 @@ export default function SetupPage({
     const existing = participants.find((p) => p.favoriteId === player.id)
     if (existing) {
       changeMembers(participants.filter((p) => p.id !== existing.id))
-    } else if (names.some((n) => n.toLocaleLowerCase('pt-BR') === player.name.toLocaleLowerCase('pt-BR'))) {
-      // Evita duplicar um nome já presente (ex.: participante temporário com o mesmo nome).
+    } else if (names.some((n) => n.toLocaleLowerCase(caseLocale) === player.name.toLocaleLowerCase(caseLocale))) {
       return
     } else {
       changeMembers([...participants, participantFromPlayer(player)])
@@ -125,7 +139,7 @@ export default function SetupPage({
   }
 
   function start() {
-    const result = createSession(input, bank)
+    const result = createSession(input, bank, locale)
     if (result.ok) onStart(result.session)
   }
 
@@ -133,21 +147,21 @@ export default function SetupPage({
 
   return (
     <Screen>
-      <ScreenHeader title="Nova partida" onBack={onBack} />
+      <ScreenHeader title={t.setup.title} onBack={onBack} />
 
       <Section
-        title={`Participantes (${participants.length})`}
-        description="A ordem abaixo é a ordem em que o celular será passado."
+        title={t.setup.participantsTitle(participants.length)}
+        description={t.setup.participantsDescription}
       >
         {players.length > 0 && (
           <div className="mb-4">
-            <p className="mb-2 text-sm text-fg-muted">Favoritos</p>
+            <p className="mb-2 text-sm text-fg-muted">{t.setup.favorites}</p>
             <div className="flex flex-wrap gap-2">
               {players.map((p) => {
                 const selected = participants.some((x) => x.favoriteId === p.id)
                 const blocked =
                   !selected &&
-                  names.some((n) => n.toLocaleLowerCase('pt-BR') === p.name.toLocaleLowerCase('pt-BR'))
+                  names.some((n) => n.toLocaleLowerCase(caseLocale) === p.name.toLocaleLowerCase(caseLocale))
                 return (
                   <button
                     key={p.id}
@@ -155,7 +169,7 @@ export default function SetupPage({
                     aria-pressed={selected}
                     disabled={blocked}
                     onClick={() => toggleFavorite(p)}
-                    title={blocked ? 'Já existe um participante com esse nome' : undefined}
+                    title={blocked ? t.setup.duplicateTitle : undefined}
                     className={`min-h-11 rounded-full border px-4 text-sm font-medium transition disabled:opacity-40 ${
                       selected
                         ? 'border-accent bg-accent/15 text-fg'
@@ -172,11 +186,11 @@ export default function SetupPage({
 
         <div className="mb-4">
           <p className="mb-2 flex items-center gap-1.5 text-sm text-fg-muted">
-            <UserPlus className="size-4" aria-hidden="true" /> Participante temporário
+            <UserPlus className="size-4" aria-hidden="true" /> {t.setup.temporaryPlayer}
           </p>
           <AddForm
-            placeholder="Nome"
-            buttonLabel="Incluir"
+            placeholder={t.setup.namePlaceholder}
+            buttonLabel={t.setup.include}
             maxLength={MAX_NAME_LENGTH}
             onSubmit={addTemporary}
           />
@@ -184,7 +198,7 @@ export default function SetupPage({
 
         {participants.length === 0 ? (
           <p className="rounded-2xl border border-dashed border-border p-5 text-center text-fg-muted">
-            Selecione favoritos ou inclua participantes.
+            {t.setup.emptyParticipants}
           </p>
         ) : (
           <>
@@ -200,12 +214,14 @@ export default function SetupPage({
                   <span className="min-w-0 flex-1 truncate pl-2 font-medium">
                     {p.name}
                     {!p.favoriteId && (
-                      <span className="ml-2 text-xs font-normal text-fg-muted">temporário</span>
+                      <span className="ml-2 text-xs font-normal text-fg-muted">
+                        {t.setup.temporaryBadge}
+                      </span>
                     )}
                   </span>
                   <button
                     type="button"
-                    aria-label={`Remover ${p.name}`}
+                    aria-label={t.setup.removeAria(p.name)}
                     onClick={() => changeMembers(participants.filter((x) => x.id !== p.id))}
                     className="flex size-11 shrink-0 items-center justify-center rounded-xl text-fg-muted hover:bg-surface-2 hover:text-fg"
                   >
@@ -220,25 +236,28 @@ export default function SetupPage({
                 disabled={participants.length < 2}
                 onClick={() => reorder(shuffle(participants))}
               >
-                Embaralhar
+                {t.setup.shuffle}
               </Button>
               <Button
-                aria-label="Restaurar ordem anterior"
+                aria-label={t.setup.undoAria}
                 icon={<Undo2 className="size-5" aria-hidden="true" />}
                 disabled={history.length === 0}
                 onClick={restoreOrder}
               >
-                Desfazer
+                {t.setup.undo}
               </Button>
             </div>
           </>
         )}
       </Section>
 
-      <Section title="Impostores" description={`No máximo ${maxImp} para ${participants.length} participantes.`}>
+      <Section
+        title={t.setup.impostorsTitle}
+        description={t.setup.impostorsDescription(maxImp, participants.length)}
+      >
         <div className="flex items-center justify-center gap-6 rounded-2xl border border-border bg-surface p-3">
           <Button
-            aria-label="Menos um impostor"
+            aria-label={t.setup.fewerImpostorsAria}
             disabled={impostors <= 1}
             onClick={() => setImpostorCount(impostors - 1)}
             icon={<Minus className="size-5" aria-hidden="true" />}
@@ -247,7 +266,7 @@ export default function SetupPage({
             {impostors}
           </output>
           <Button
-            aria-label="Mais um impostor"
+            aria-label={t.setup.moreImpostorsAria}
             disabled={impostors >= maxImp}
             onClick={() => setImpostorCount(impostors + 1)}
             icon={<Plus className="size-5" aria-hidden="true" />}
@@ -255,9 +274,9 @@ export default function SetupPage({
         </div>
       </Section>
 
-      <Section title="Modalidade do impostor">
-        <div role="radiogroup" aria-label="Modalidade do impostor" className="flex flex-col gap-2">
-          {MODES.map((m) => {
+      <Section title={t.setup.modeTitle}>
+        <div role="radiogroup" aria-label={t.setup.modeTitle} className="flex flex-col gap-2">
+          {modes.map((m) => {
             const checked = mode === m.id
             return (
               <button
@@ -278,12 +297,9 @@ export default function SetupPage({
         </div>
       </Section>
 
-      <Section
-        title="Categorias"
-        description="Você pode escolher mais de uma. Categorias desativadas ficam ocultas."
-      >
+      <Section title={t.setup.categoriesTitle} description={t.setup.categoriesDescription}>
         {enabledCategories.length === 0 ? (
-          <p className="text-fg-muted">Nenhuma categoria ativa. Ative uma em Palavras.</p>
+          <p className="text-fg-muted">{t.setup.noActiveCategories}</p>
         ) : (
           <div className="flex flex-wrap gap-2">
             {enabledCategories.map((c) => {
@@ -306,9 +322,7 @@ export default function SetupPage({
             })}
           </div>
         )}
-        <p className="mt-3 text-sm text-fg-muted">
-          {available} {available === 1 ? 'palavra disponível' : 'palavras disponíveis'} para esta modalidade.
-        </p>
+        <p className="mt-3 text-sm text-fg-muted">{t.setup.availableWords(available)}</p>
       </Section>
 
       <div className="sticky bottom-0 -mx-4 mt-auto border-t border-border bg-bg/95 px-4 pt-3 pb-1 backdrop-blur">
@@ -319,14 +333,8 @@ export default function SetupPage({
             ))}
           </ul>
         )}
-        <Button
-          size="lg"
-          variant="primary"
-          fullWidth
-          disabled={errors.length > 0}
-          onClick={start}
-        >
-          Confirmar partida
+        <Button size="lg" variant="primary" fullWidth disabled={errors.length > 0} onClick={start}>
+          {t.setup.confirm}
         </Button>
       </div>
     </Screen>

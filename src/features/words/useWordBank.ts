@@ -1,10 +1,11 @@
-import { useCallback } from 'react'
+import { useCallback, useEffect } from 'react'
 import { useLocalStorage } from '../../hooks/useLocalStorage.ts'
+import { TRANSLATIONS } from '../../i18n/index.ts'
 import { STORAGE_KEYS } from '../../services/storage.ts'
-import type { Category, Word, WordBankData } from '../../types/index.ts'
+import type { Category, Locale, Word, WordBankData } from '../../types/index.ts'
 import { MAX_NAME_LENGTH, MAX_TEXT_LENGTH, cleanText, textKey } from '../../utils/text.ts'
 import { uid } from '../../utils/random.ts'
-import { createInitialWordBank, migrateWordBank } from './seed.ts'
+import { createInitialWordBank, localizeWordBank, migrateWordBank } from './seed.ts'
 
 function isObject(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null
@@ -49,13 +50,21 @@ function normalizeOptional(value: string | undefined): string | undefined {
 }
 
 /** Estado e operações do banco de palavras. Métodos de escrita retornam a mensagem de erro, ou `null`. */
-export function useWordBank() {
+export function useWordBank(locale: Locale = 'pt') {
   const [bank, setBank] = useLocalStorage<WordBankData>(
     STORAGE_KEYS.wordBank,
-    createInitialWordBank,
+    () => createInitialWordBank(locale),
     isWordBank,
-    migrateWordBank,
+    (stored) => migrateWordBank(stored, locale),
   )
+
+  useEffect(() => {
+    if (bank.locale !== locale) {
+      setBank((b) => localizeWordBank(b, locale))
+    }
+  }, [bank.locale, locale, setBank])
+
+  const msgs = TRANSLATIONS[locale].words
 
   const toggleCategory = useCallback(
     (id: string) =>
@@ -69,16 +78,16 @@ export function useWordBank() {
   const addCategory = useCallback(
     (name: string): string | null => {
       const cleaned = cleanText(name)
-      if (cleaned === '') return 'Digite o nome da categoria.'
-      if (cleaned.length > MAX_NAME_LENGTH * 2) return 'Nome muito longo.'
+      if (cleaned === '') return msgs.errCategoryEmpty
+      if (cleaned.length > MAX_NAME_LENGTH * 2) return msgs.errCategoryTooLong
       if (bank.categories.some((c) => textKey(c.name) === textKey(cleaned))) {
-        return 'Já existe uma categoria com esse nome.'
+        return msgs.errCategoryDuplicate
       }
       const category: Category = { id: uid('cat'), name: cleaned, enabled: true, official: false }
       setBank((b) => ({ ...b, categories: [...b.categories, category] }))
       return null
     },
-    [bank.categories, setBank],
+    [bank.categories, msgs, setBank],
   )
 
   const deleteCategory = useCallback(
@@ -93,17 +102,17 @@ export function useWordBank() {
   const validateWord = useCallback(
     (input: WordInput, ignoreId?: string): string | null => {
       const text = cleanText(input.text)
-      if (text === '') return 'Digite a palavra ou expressão.'
-      if (text.length > MAX_TEXT_LENGTH) return 'Texto muito longo.'
+      if (text === '') return msgs.errWordEmpty
+      if (text.length > MAX_TEXT_LENGTH) return msgs.errWordTooLong
       const dup = bank.words.some(
         (w) =>
           w.id !== ignoreId &&
           w.categoryId === input.categoryId &&
           textKey(w.text) === textKey(text),
       )
-      return dup ? 'Essa palavra já existe nesta categoria.' : null
+      return dup ? msgs.errWordDuplicate : null
     },
-    [bank.words],
+    [bank.words, msgs],
   )
 
   const addWord = useCallback(
@@ -150,7 +159,7 @@ export function useWordBank() {
     [setBank],
   )
 
-  const reset = useCallback(() => setBank(createInitialWordBank()), [setBank])
+  const reset = useCallback(() => setBank(createInitialWordBank(locale)), [locale, setBank])
 
   return { bank, toggleCategory, addCategory, deleteCategory, addWord, updateWord, deleteWord, reset }
 }

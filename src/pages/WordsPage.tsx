@@ -6,6 +6,7 @@ import ConfirmDialog from '../components/ConfirmDialog.tsx'
 import Screen from '../components/Screen.tsx'
 import ScreenHeader from '../components/ScreenHeader.tsx'
 import type { useWordBank, WordInput } from '../features/words/useWordBank.ts'
+import { useI18n } from '../i18n/index.ts'
 import type { Category, Word } from '../types/index.ts'
 import { MAX_TEXT_LENGTH } from '../utils/text.ts'
 
@@ -19,21 +20,19 @@ interface Props {
 type Pending = { type: 'category'; category: Category } | { type: 'word'; word: Word }
 
 export default function WordsPage({ api, onBack }: Props) {
+  const { t } = useI18n()
   const { bank } = api
   const [openId, setOpenId] = useState<string | null>(null)
   const [pending, setPending] = useState<Pending | null>(null)
 
   return (
     <Screen>
-      <ScreenHeader title="Palavras" onBack={onBack} />
-      <p className="mb-4 text-sm text-fg-muted">
-        Ative as categorias que podem ser sorteadas. Dicas e palavras relacionadas são opcionais, mas necessárias
-        para as modalidades correspondentes.
-      </p>
+      <ScreenHeader title={t.words.title} onBack={onBack} />
+      <p className="mb-4 text-sm text-fg-muted">{t.words.description}</p>
 
       <AddForm
-        placeholder="Nova categoria"
-        buttonLabel="Criar"
+        placeholder={t.words.newCategoryPlaceholder}
+        buttonLabel={t.words.createCategory}
         maxLength={48}
         onSubmit={api.addCategory}
       />
@@ -49,7 +48,7 @@ export default function WordsPage({ api, onBack }: Props) {
                   type="button"
                   role="switch"
                   aria-checked={cat.enabled}
-                  aria-label={`Categoria ${cat.name} ${cat.enabled ? 'ativa' : 'inativa'}`}
+                  aria-label={t.words.categoryAria(cat.name, cat.enabled)}
                   onClick={() => api.toggleCategory(cat.id)}
                   className="flex h-11 w-14 shrink-0 items-center justify-center"
                 >
@@ -70,8 +69,8 @@ export default function WordsPage({ api, onBack }: Props) {
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-semibold">{cat.name}</span>
                     <span className="block text-sm text-fg-muted">
-                      {words.length} {words.length === 1 ? 'palavra' : 'palavras'}
-                      {!cat.official && ' · personalizada'}
+                      {t.words.wordCount(words.length)}
+                      {!cat.official && t.words.customTag}
                     </span>
                   </span>
                   {open ? (
@@ -98,7 +97,7 @@ export default function WordsPage({ api, onBack }: Props) {
                       icon={<Trash2 className="size-5" aria-hidden="true" />}
                       onClick={() => setPending({ type: 'category', category: cat })}
                     >
-                      Excluir categoria
+                      {t.words.deleteCategory}
                     </Button>
                   )}
                 </div>
@@ -110,9 +109,9 @@ export default function WordsPage({ api, onBack }: Props) {
 
       {pending?.type === 'word' && (
         <ConfirmDialog
-          title="Excluir palavra?"
-          message={`"${pending.word.text}" será removida.`}
-          confirmLabel="Excluir"
+          title={t.words.deleteWordTitle}
+          message={t.words.deleteWordMessage(pending.word.text)}
+          confirmLabel={t.common.delete}
           onCancel={() => setPending(null)}
           onConfirm={() => {
             api.deleteWord(pending.word.id)
@@ -122,9 +121,9 @@ export default function WordsPage({ api, onBack }: Props) {
       )}
       {pending?.type === 'category' && (
         <ConfirmDialog
-          title="Excluir categoria?"
-          message={`"${pending.category.name}" e todas as suas palavras serão removidas.`}
-          confirmLabel="Excluir"
+          title={t.words.deleteCategoryTitle}
+          message={t.words.deleteCategoryMessage(pending.category.name)}
+          confirmLabel={t.common.delete}
           onCancel={() => setPending(null)}
           onConfirm={() => {
             api.deleteCategory(pending.category.id)
@@ -148,13 +147,14 @@ function WordList({
   api: WordBankApi
   onDelete: (word: Word) => void
 }) {
+  const { t } = useI18n()
   const [editingId, setEditingId] = useState<string | 'new' | null>(null)
 
   return (
     <div>
       <ul className="flex flex-col gap-2">
         {words.length === 0 && editingId !== 'new' && (
-          <li className="text-sm text-fg-muted">Nenhuma palavra nesta categoria.</li>
+          <li className="text-sm text-fg-muted">{t.words.emptyCategory}</li>
         )}
         {words.map((w) =>
           editingId === w.id ? (
@@ -162,7 +162,7 @@ function WordList({
               <WordForm
                 initial={w}
                 categoryId={categoryId}
-                submitLabel="Salvar"
+                submitLabel={t.common.save}
                 onSubmit={(input) => {
                   const err = api.updateWord(w.id, input)
                   if (err === null) setEditingId(null)
@@ -177,20 +177,20 @@ function WordList({
                 <p className="font-medium wrap-break-word">{w.text}</p>
                 {w.hint && (
                   <p className="mt-0.5 flex items-start gap-1.5 text-xs text-fg-muted">
-                    <Lightbulb className="mt-0.5 size-3.5 shrink-0" aria-label="Dica" />
+                    <Lightbulb className="mt-0.5 size-3.5 shrink-0" aria-label={t.words.hintAria} />
                     <span className="wrap-break-word">{w.hint}</span>
                   </p>
                 )}
                 {w.relatedText && (
                   <p className="mt-0.5 flex items-start gap-1.5 text-xs text-fg-muted">
-                    <Link2 className="mt-0.5 size-3.5 shrink-0" aria-label="Palavra relacionada" />
+                    <Link2 className="mt-0.5 size-3.5 shrink-0" aria-label={t.words.relatedAria} />
                     <span className="wrap-break-word">{w.relatedText}</span>
                   </p>
                 )}
               </div>
               <button
                 type="button"
-                aria-label={`Editar ${w.text}`}
+                aria-label={t.words.editWordAria(w.text)}
                 onClick={() => setEditingId(w.id)}
                 className="flex size-11 shrink-0 items-center justify-center rounded-xl text-fg-muted hover:bg-border hover:text-fg"
               >
@@ -198,7 +198,7 @@ function WordList({
               </button>
               <button
                 type="button"
-                aria-label={`Excluir ${w.text}`}
+                aria-label={t.words.deleteWordAria(w.text)}
                 onClick={() => onDelete(w)}
                 className="flex size-11 shrink-0 items-center justify-center rounded-xl text-fg-muted hover:bg-border hover:text-fg"
               >
@@ -213,7 +213,7 @@ function WordList({
         {editingId === 'new' ? (
           <WordForm
             categoryId={categoryId}
-            submitLabel="Adicionar"
+            submitLabel={t.common.add}
             onSubmit={(input) => {
               const err = api.addWord(input)
               if (err === null) setEditingId(null)
@@ -227,7 +227,7 @@ function WordList({
             icon={<Plus className="size-5" aria-hidden="true" />}
             onClick={() => setEditingId('new')}
           >
-            Adicionar palavra
+            {t.words.addWord}
           </Button>
         )}
       </div>
@@ -248,6 +248,7 @@ function WordForm({
   onSubmit: (input: WordInput) => string | null
   onCancel: () => void
 }) {
+  const { t } = useI18n()
   const [text, setText] = useState(initial?.text ?? '')
   const [hint, setHint] = useState(initial?.hint ?? '')
   const [related, setRelated] = useState(initial?.relatedText ?? '')
@@ -271,24 +272,24 @@ function WordForm({
           setText(e.target.value)
           setError(null)
         }}
-        placeholder="Palavra ou expressão"
-        aria-label="Palavra ou expressão"
+        placeholder={t.words.wordPlaceholder}
+        aria-label={t.words.wordPlaceholder}
         className={field}
       />
       <input
         value={hint}
         maxLength={MAX_TEXT_LENGTH * 2}
         onChange={(e) => setHint(e.target.value)}
-        placeholder="Dica (opcional)"
-        aria-label="Dica"
+        placeholder={t.words.hintPlaceholder}
+        aria-label={t.words.hintAria}
         className={field}
       />
       <input
         value={related}
         maxLength={MAX_TEXT_LENGTH}
         onChange={(e) => setRelated(e.target.value)}
-        placeholder="Palavra relacionada (opcional)"
-        aria-label="Palavra relacionada"
+        placeholder={t.words.relatedPlaceholder}
+        aria-label={t.words.relatedAria}
         className={field}
       />
       {error && (
@@ -298,7 +299,7 @@ function WordForm({
       )}
       <div className="flex gap-2">
         <Button fullWidth onClick={onCancel}>
-          Cancelar
+          {t.common.cancel}
         </Button>
         <Button fullWidth variant="primary" type="submit">
           {submitLabel}

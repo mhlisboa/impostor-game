@@ -1,4 +1,5 @@
-import type { ImpostorMode, Participant, Word, WordBankData } from '../../types/index.ts'
+import { TRANSLATIONS } from '../../i18n/index.ts'
+import type { ImpostorMode, Locale, Participant, Word, WordBankData } from '../../types/index.ts'
 import { pickRandom, shuffle, uid } from '../../utils/random.ts'
 
 /**
@@ -63,48 +64,54 @@ export function eligibleWords(
   })
 }
 
-export function validateSetup(input: SetupInput, bank: WordBankData): string[] {
+export function validateSetup(
+  input: SetupInput,
+  bank: WordBankData,
+  locale: Locale = 'pt',
+): string[] {
+  const msgs = TRANSLATIONS[locale].errors
   const errors: string[] = []
   const n = input.participants.length
 
   if (n < MIN_PARTICIPANTS) {
-    errors.push(`Adicione ao menos ${MIN_PARTICIPANTS} participantes.`)
+    errors.push(msgs.minParticipants(MIN_PARTICIPANTS))
   }
-  const names = new Set(input.participants.map((p) => p.name.trim().toLocaleLowerCase('pt-BR')))
-  if (names.size !== n) errors.push('Há participantes com nomes repetidos.')
+  const caseLocale = locale === 'pt' ? 'pt-BR' : 'en-US'
+  const names = new Set(input.participants.map((p) => p.name.trim().toLocaleLowerCase(caseLocale)))
+  if (names.size !== n) errors.push(msgs.duplicateNames)
 
   if (input.impostorCount < 1) {
-    errors.push('É necessário ao menos 1 impostor.')
+    errors.push(msgs.minImpostors)
   } else if (n >= MIN_PARTICIPANTS && input.impostorCount > n - 1) {
-    errors.push('Os impostores devem ser no máximo o número de jogadores menos um.')
+    errors.push(msgs.maxImpostors)
   }
 
   const activeSelected = bank.categories.filter((c) => c.enabled && input.categoryIds.includes(c.id))
   if (activeSelected.length === 0) {
-    errors.push('Selecione ao menos uma categoria ativa.')
+    errors.push(msgs.selectCategory)
   } else if (eligibleWords(bank, input.categoryIds, input.mode).length === 0) {
     if (input.mode === 'hint') {
-      errors.push(
-        'Nenhuma palavra das categorias escolhidas tem dica. Cadastre dicas em Palavras ou escolha outra modalidade.',
-      )
+      errors.push(msgs.noHintWords)
     } else if (input.mode === 'different') {
-      errors.push(
-        'Nenhuma palavra das categorias escolhidas tem palavra relacionada. Cadastre-as em Palavras ou escolha outra modalidade.',
-      )
+      errors.push(msgs.noDifferentWords)
     } else {
-      errors.push('As categorias escolhidas não possuem palavras.')
+      errors.push(msgs.noWords)
     }
   }
   return errors
 }
 
 /** Sorteia palavra e impostores e associa um papel a cada participante, respeitando a ordem. */
-export function createSession(input: SetupInput, bank: WordBankData): CreateResult {
-  const errors = validateSetup(input, bank)
+export function createSession(
+  input: SetupInput,
+  bank: WordBankData,
+  locale: Locale = 'pt',
+): CreateResult {
+  const errors = validateSetup(input, bank, locale)
   if (errors.length > 0) return { ok: false, errors }
 
   const word = pickRandom(eligibleWords(bank, input.categoryIds, input.mode))
-  if (!word) return { ok: false, errors: ['Não foi possível sortear uma palavra.'] }
+  if (!word) return { ok: false, errors: [TRANSLATIONS[locale].errors.pickFailed] }
 
   const participants = [...input.participants]
   const impostorIndexes = new Set(

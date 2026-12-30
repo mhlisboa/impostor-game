@@ -1,3 +1,5 @@
+export type Locale = 'pt' | 'en'
+
 /** Jogador favorito salvo localmente. */
 export interface Player {
   id: string
@@ -36,6 +38,8 @@ export interface Word {
 export interface WordBankData {
   /** Versão do banco inicial já aplicada (usada para migrar dados salvos). */
   seedVersion?: number
+  /** Idioma atualmente aplicado às categorias e palavras oficiais. */
+  locale?: Locale
   categories: Category[]
   words: Word[]
 }
@@ -52,4 +56,6 @@ export interface Preferences {
   participantFavoriteIds: string[]
   /** Reproduz som de tambores de suspense na revelação do impostor. */
   soundEnabled?: boolean
+  /** Idioma selecionado pelo usuário. */
+  locale?: Locale
 }

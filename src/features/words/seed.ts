@@ -1,13 +1,5 @@
-import type { Category, Word, WordBankData } from '../../types/index.ts'
-
-/** [palavra, dica, palavra relacionada] */
-type SeedEntry = readonly [text: string, hint: string, related: string]
-
-interface SeedCategory {
-  id: string
-  name: string
-  entries: readonly SeedEntry[]
-}
+import type { Category, Locale, Word, WordBankData } from '../../types/index.ts'
+import { SEED_EN, type SeedCategory } from './seedEn.ts'
 
 /**
  * Banco inicial. Conteúdo próprio, curado para este projeto.
@@ -220,14 +212,12 @@ export const NEW_OFFICIAL_CATEGORY_IDS_V4 = [
   'cat-lazer',
 ] as const
 
-export function createInitialWordBank(): WordBankData {
-  const categories: Category[] = SEED.map((c) => ({
-    id: c.id,
-    name: c.name,
-    enabled: c.entries.length > 0,
-    official: true,
-  }))
-  const words: Word[] = SEED.flatMap((c) =>
+function getSeed(locale: Locale): readonly SeedCategory[] {
+  return locale === 'en' ? SEED_EN : SEED
+}
+
+function buildOfficialWords(locale: Locale): Word[] {
+  return getSeed(locale).flatMap((c) =>
     c.entries.map(([text, hint, relatedText], i) => ({
       id: `${c.id}-w${i + 1}`,
       text,
@@ -236,7 +226,46 @@ export function createInitialWordBank(): WordBankData {
       relatedText,
     })),
   )
-  return { seedVersion: SEED_VERSION, categories, words }
+}
+
+export function createInitialWordBank(locale: Locale = 'pt'): WordBankData {
+  const seed = getSeed(locale)
+  const categories: Category[] = seed.map((c) => ({
+    id: c.id,
+    name: c.name,
+    enabled: c.entries.length > 0,
+    official: true,
+  }))
+  const words = buildOfficialWords(locale)
+  return { seedVersion: SEED_VERSION, locale, categories, words }
+}
+
+/**
+ * Troca apenas os nomes das categorias oficiais e as palavras oficiais para o idioma desejado,
+ * preservando categorias personalizadas, palavras criadas pelo usuário e o estado ativo/inativo.
+ */
+export function localizeWordBank(bank: WordBankData, locale: Locale): WordBankData {
+  if (bank.locale === locale) return bank
+  const seed = getSeed(locale)
+  const nameById = new Map(seed.map((c) => [c.id, c.name]))
+  const officialIds = new Set(OFFICIAL_CATEGORY_IDS)
+  const existingIds = new Set(bank.categories.map((c) => c.id))
+  const freshCategories: Category[] = seed
+    .filter((c) => !existingIds.has(c.id))
+    .map((c) => ({ id: c.id, name: c.name, enabled: c.entries.length > 0, official: true }))
+  const combinedCategories: Category[] = [...bank.categories, ...freshCategories]
+  const combinedIds = new Set(combinedCategories.map((c) => c.id))
+  const words: Word[] = [
+    ...bank.words.filter((w) => !(officialIds.has(w.categoryId) && w.id.startsWith(`${w.categoryId}-w`))),
+    ...buildOfficialWords(locale).filter((w) => combinedIds.has(w.categoryId)),
+  ]
+  const categories: Category[] = combinedCategories.map((c) => {
+    if (!officialIds.has(c.id)) return c
+    const localizedName = nameById.get(c.id) ?? c.name
+    const hasWords = words.some((w) => w.categoryId === c.id)
+    return { ...c, name: localizedName, enabled: hasWords ? c.enabled : false }
+  })
+  return { ...bank, seedVersion: SEED_VERSION, locale, categories, words }
 }
 
 /**
@@ -245,9 +274,11 @@ export function createInitialWordBank(): WordBankData {
  * v3: limpeza do banco inicial em todas as categorias oficiais (e "Situações e expressões" esvaziada).
  * v4: remoção de "Textão", adição de 84 palavras e 4 novas categorias oficiais (Lugares, Animais, Objetos, Lazer e atividades).
  */
-export function migrateWordBank(bank: WordBankData): WordBankData {
-  if ((bank.seedVersion ?? 1) >= SEED_VERSION) return bank
-  const fresh = createInitialWordBank()
+export function migrateWordBank(bank: WordBankData, locale: Locale = 'pt'): WordBankData {
+  if ((bank.seedVersion ?? 1) >= SEED_VERSION) {
+    return bank.locale === locale ? bank : localizeWordBank(bank, locale)
+  }
+  const fresh = createInitialWordBank(locale)
   const officialIds = new Set(OFFICIAL_CATEGORY_IDS)
   const existingIds = new Set(bank.categories.map((c) => c.id))
   const combinedCategories: Category[] = [
@@ -259,12 +290,13 @@ export function migrateWordBank(bank: WordBankData): WordBankData {
     ...bank.words.filter((w) => !(officialIds.has(w.categoryId) && w.id.startsWith(`${w.categoryId}-w`))),
     ...fresh.words.filter((w) => existingCategoryIds.has(w.categoryId)),
   ]
+  const nameById = new Map(getSeed(locale).map((c) => [c.id, c.name]))
   const categories: Category[] = combinedCategories.map((c) => {
     if (!officialIds.has(c.id)) return c
     const hasWords = words.some((w) => w.categoryId === c.id)
-    return hasWords ? c : { ...c, enabled: false }
+    return { ...c, name: nameById.get(c.id) ?? c.name, enabled: hasWords ? c.enabled : false }
   })
-  return { ...bank, seedVersion: SEED_VERSION, categories, words }
+  return { ...bank, seedVersion: SEED_VERSION, locale, categories, words }
 }
 
 export const OFFICIAL_CATEGORY_IDS: readonly string[] = SEED.map((c) => c.id)

@@ -1,6 +1,7 @@
 import { useCallback } from 'react'
 import { useLocalStorage } from '../../hooks/useLocalStorage.ts'
 import { STORAGE_KEYS } from '../../services/storage.ts'
+import { detectLocale } from '../../i18n/index.ts'
 import type { Preferences } from '../../types/index.ts'
 import { NEW_OFFICIAL_CATEGORY_IDS_V4, OFFICIAL_CATEGORY_IDS, SEED_VERSION } from '../words/seed.ts'
 
@@ -12,6 +13,7 @@ function defaultPreferences(): Preferences {
     categoryIds: OFFICIAL_CATEGORY_IDS.filter((id) => id !== 'cat-situacoes'),
     participantFavoriteIds: [],
     soundEnabled: true,
+    locale: detectLocale(),
   }
 }
 
@@ -25,6 +27,7 @@ function isPreferences(v: unknown): v is Preferences {
   return (
     (p.seedVersion === undefined || typeof p.seedVersion === 'number') &&
     (p.soundEnabled === undefined || typeof p.soundEnabled === 'boolean') &&
+    (p.locale === undefined || p.locale === 'pt' || p.locale === 'en') &&
     typeof p.impostorCount === 'number' &&
     (p.mode === 'none' || p.mode === 'hint' || p.mode === 'different') &&
     isStringArray(p.categoryIds) &&

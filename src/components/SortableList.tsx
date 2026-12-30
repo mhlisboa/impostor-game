@@ -1,5 +1,6 @@
 import { GripVertical } from 'lucide-react'
 import { useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
+import { useI18n } from '../i18n/index.ts'
 import { moveItem } from '../utils/array.ts'
 
 const GAP = 8
@@ -26,6 +27,7 @@ interface Drag {
  * Durante o arraste o DOM não é reordenado; apenas transformadas são aplicadas.
  */
 export default function SortableList<T>({ items, getId, onReorder, renderItem }: Props<T>) {
+  const { t } = useI18n()
   const rows = useRef(new Map<string, HTMLLIElement>())
   const [drag, setDrag] = useState<Drag | null>(null)
 
@@ -113,7 +115,7 @@ export default function SortableList<T>({ items, getId, onReorder, renderItem }:
           >
             <button
               type="button"
-              aria-label={`Reordenar posição ${i + 1}. Arraste ou use as setas.`}
+              aria-label={t.setup.reorderAria(i + 1)}
               onPointerDown={(e) => handleDown(e, i)}
               onPointerMove={handleMove}
               onPointerUp={() => handleEnd(true)}

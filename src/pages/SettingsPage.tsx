@@ -1,15 +1,17 @@
-import { Check, Download, Share2 } from 'lucide-react'
+import { Check, Download, HelpCircle, Share2 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import Button from '../components/Button.tsx'
 import ConfirmDialog from '../components/ConfirmDialog.tsx'
 import Screen from '../components/Screen.tsx'
 import ScreenHeader from '../components/ScreenHeader.tsx'
 import Section from '../components/Section.tsx'
+import { useI18n } from '../i18n/index.ts'
 import { shareApp } from '../utils/share.ts'
 
 interface Props {
   isInstalled: boolean
   onInstall: () => void
+  onHowToPlay: () => void
   soundEnabled: boolean
   onToggleSound: () => void
   onResetWords: () => void
@@ -20,28 +22,10 @@ interface Props {
 
 type Action = 'words' | 'players' | 'prefs'
 
-const COPY: Record<Action, { title: string; message: string; label: string }> = {
-  words: {
-    title: 'Restaurar banco de palavras?',
-    message:
-      'Todas as palavras e categorias personalizadas serão removidas e o banco inicial será restaurado.',
-    label: 'Restaurar',
-  },
-  players: {
-    title: 'Apagar jogadores salvos?',
-    message: 'Todos os jogadores favoritos serão excluídos deste aparelho.',
-    label: 'Apagar',
-  },
-  prefs: {
-    title: 'Restaurar preferências?',
-    message: 'As escolhas de partida (impostores, modalidade, categorias e participantes) voltarão ao padrão.',
-    label: 'Restaurar',
-  },
-}
-
 export default function SettingsPage({
   isInstalled,
   onInstall,
+  onHowToPlay,
   soundEnabled,
   onToggleSound,
   onResetWords,
@@ -49,6 +33,7 @@ export default function SettingsPage({
   onResetPreferences,
   onBack,
 }: Props) {
+  const { locale, setLocale, t } = useI18n()
   const [pending, setPending] = useState<Action | null>(null)
   const [copied, setCopied] = useState(false)
   const timerRef = useRef<number | null>(null)
@@ -60,7 +45,7 @@ export default function SettingsPage({
   }, [])
 
   async function handleShare() {
-    const result = await shareApp()
+    const result = await shareApp(locale)
     if (result === 'copied') {
       setCopied(true)
       if (timerRef.current !== null) window.clearTimeout(timerRef.current)
@@ -75,15 +60,62 @@ export default function SettingsPage({
     setPending(null)
   }
 
+  const copy: Record<Action, { title: string; message: string; label: string }> = {
+    words: {
+      title: t.settings.resetWordsTitle,
+      message: t.settings.resetWordsMessage,
+      label: t.common.restore,
+    },
+    players: {
+      title: t.settings.resetPlayersTitle,
+      message: t.settings.resetPlayersMessage,
+      label: t.settings.wipeButton,
+    },
+    prefs: {
+      title: t.settings.resetPrefsTitle,
+      message: t.settings.resetPrefsMessage,
+      label: t.common.restore,
+    },
+  }
+
   return (
     <Screen>
-      <ScreenHeader title="Configurações" onBack={onBack} />
+      <ScreenHeader title={t.settings.title} onBack={onBack} />
 
-      <Section title="Aplicativo">
+      <Section title={t.settings.languageSection} description={t.settings.languageLabel}>
+        <div role="group" aria-label={t.settings.languageSection} className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            aria-pressed={locale === 'pt'}
+            onClick={() => setLocale('pt')}
+            className={`min-h-12 rounded-2xl border px-4 text-sm font-semibold transition ${
+              locale === 'pt'
+                ? 'border-accent bg-accent/15 text-fg'
+                : 'border-border bg-surface text-fg-muted hover:text-fg'
+            }`}
+          >
+            {t.settings.portuguese}
+          </button>
+          <button
+            type="button"
+            aria-pressed={locale === 'en'}
+            onClick={() => setLocale('en')}
+            className={`min-h-12 rounded-2xl border px-4 text-sm font-semibold transition ${
+              locale === 'en'
+                ? 'border-accent bg-accent/15 text-fg'
+                : 'border-border bg-surface text-fg-muted hover:text-fg'
+            }`}
+          >
+            {t.settings.english}
+          </button>
+        </div>
+      </Section>
+
+      <Section title={t.settings.appSection}>
         <div className="flex flex-col gap-3">
           {isInstalled ? (
             <p className="rounded-2xl border border-border bg-surface p-4 text-fg-muted">
-              Instalado na Tela de Início — pronto para uso offline.
+              {t.settings.installedNotice}
             </p>
           ) : (
             <Button
@@ -91,9 +123,16 @@ export default function SettingsPage({
               icon={<Download className="size-5" aria-hidden="true" />}
               onClick={onInstall}
             >
-              Adicionar à Tela de Início
+              {t.settings.installButton}
             </Button>
           )}
+          <Button
+            fullWidth
+            icon={<HelpCircle className="size-5" aria-hidden="true" />}
+            onClick={onHowToPlay}
+          >
+            {t.settings.howToPlayButton}
+          </Button>
           <Button
             fullWidth
             icon={
@@ -105,24 +144,22 @@ export default function SettingsPage({
             }
             onClick={() => void handleShare()}
           >
-            {copied ? 'Link copiado!' : 'Compartilhar jogo'}
+            {copied ? t.share.copied : t.settings.shareButton}
           </Button>
         </div>
       </Section>
 
-      <Section title="Som">
+      <Section title={t.settings.soundSection}>
         <div className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-surface px-4 py-3">
           <div className="min-w-0">
-            <p className="font-semibold">Som na revelação</p>
-            <p className="text-sm text-fg-muted">
-              Tambores de suspense ao revelar o impostor (áudio via ElevenLabs)
-            </p>
+            <p className="font-semibold">{t.settings.soundTitle}</p>
+            <p className="text-sm text-fg-muted">{t.settings.soundDescription}</p>
           </div>
           <button
             type="button"
             role="switch"
             aria-checked={soundEnabled}
-            aria-label={`Som na revelação ${soundEnabled ? 'ativado' : 'desativado'}`}
+            aria-label={t.settings.soundAria(soundEnabled)}
             onClick={onToggleSound}
             className="flex h-11 w-14 shrink-0 items-center justify-center"
           >
@@ -137,34 +174,31 @@ export default function SettingsPage({
         </div>
       </Section>
 
-      <Section
-        title="Dados salvos"
-        description="Tudo fica armazenado apenas neste aparelho, sem conta e sem servidor."
-      >
+      <Section title={t.settings.dataSection} description={t.settings.dataDescription}>
         <div className="flex flex-col gap-3">
           <Button variant="danger" fullWidth onClick={() => setPending('words')}>
-            Restaurar banco de palavras
+            {t.settings.resetWords}
           </Button>
           <Button variant="danger" fullWidth onClick={() => setPending('players')}>
-            Apagar jogadores salvos
+            {t.settings.resetPlayers}
           </Button>
           <Button variant="danger" fullWidth onClick={() => setPending('prefs')}>
-            Restaurar preferências de partida
+            {t.settings.resetPrefs}
           </Button>
         </div>
       </Section>
 
-      <Section title="Aparência">
+      <Section title={t.settings.appearanceSection}>
         <p className="rounded-2xl border border-border bg-surface p-4 text-fg-muted">
-          Tema escuro (padrão). Outras opções serão avaliadas futuramente.
+          {t.settings.appearanceText}
         </p>
       </Section>
 
       {pending && (
         <ConfirmDialog
-          title={COPY[pending].title}
-          message={COPY[pending].message}
-          confirmLabel={COPY[pending].label}
+          title={copy[pending].title}
+          message={copy[pending].message}
+          confirmLabel={copy[pending].label}
           onCancel={() => setPending(null)}
           onConfirm={confirm}
         />

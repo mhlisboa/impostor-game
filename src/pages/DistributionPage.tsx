@@ -5,6 +5,7 @@ import FinalReveal from './FinalReveal.tsx'
 import Screen from '../components/Screen.tsx'
 import type { GameSession } from '../features/game/engine.ts'
 import { modeLabel } from '../features/game/modes.ts'
+import { useI18n } from '../i18n/index.ts'
 import { playRevealDrumroll, preloadRevealSound } from '../utils/sound.ts'
 
 interface Props {
@@ -28,6 +29,7 @@ type Phase =
  * - se o app perder o foco durante a revelação, a informação é ocultada.
  */
 export default function DistributionPage({ session, soundEnabled, onBackToSetup, onHome }: Props) {
+  const { locale, t } = useI18n()
   const [phase, setPhase] = useState<Phase>({ step: 'ready' })
   const stopSoundRef = useRef<(() => void) | null>(null)
   const total = session.participants.length
@@ -79,15 +81,13 @@ export default function DistributionPage({ session, soundEnabled, onBackToSetup,
           <div className="flex size-16 items-center justify-center rounded-3xl bg-success/15 text-success">
             <Smartphone className="size-8" aria-hidden="true" />
           </div>
-          <h1 className="text-3xl font-black">Partida pronta!</h1>
-          <p className="max-w-xs text-fg-muted">
-            Os papéis foram sorteados. O celular passará por todos, um de cada vez, na ordem definida.
-          </p>
+          <h1 className="text-3xl font-black">{t.distribution.readyTitle}</h1>
+          <p className="max-w-xs text-fg-muted">{t.distribution.readyDescription}</p>
           <dl className="grid w-full grid-cols-2 gap-3 text-left">
-            <Stat label="Participantes" value={String(total)} />
-            <Stat label="Impostores" value={String(session.impostorCount)} />
-            <Stat label="Modalidade" value={modeLabel(session.mode)} />
-            <Stat label="Categorias" value={session.categoryNames.join(', ')} />
+            <Stat label={t.distribution.statParticipants} value={String(total)} />
+            <Stat label={t.distribution.statImpostors} value={String(session.impostorCount)} />
+            <Stat label={t.distribution.statMode} value={modeLabel(session.mode, locale)} />
+            <Stat label={t.distribution.statCategories} value={session.categoryNames.join(', ')} />
           </dl>
         </div>
         <div className="flex flex-col gap-3">
@@ -98,10 +98,10 @@ export default function DistributionPage({ session, soundEnabled, onBackToSetup,
             icon={<Play className="size-6 fill-current" aria-hidden="true" />}
             onClick={() => setPhase({ step: 'handoff', index: 0 })}
           >
-            Iniciar distribuição
+            {t.distribution.startDistribution}
           </Button>
-          <Button fullWidth variant="ghost" onClick={onBackToSetup}>
-            Voltar à configuração
+          <Button fullWidth variant="ghost" onClick={handleBackToSetup}>
+            {t.distribution.backToSetup}
           </Button>
         </div>
       </Screen>
@@ -113,16 +113,17 @@ export default function DistributionPage({ session, soundEnabled, onBackToSetup,
     return (
       <Screen className="items-center justify-between text-center" key={`handoff-${phase.index}`}>
         <p className="text-sm font-semibold tracking-wide text-fg-muted uppercase">
-          Jogador {phase.index + 1} de {total}
+          {t.distribution.playerOf(phase.index + 1, total)}
         </p>
         <div className="flex flex-col items-center gap-4">
-          <p className="text-fg-muted">Passe o celular para</p>
+          <p className="text-fg-muted">{t.distribution.passPhoneTo}</p>
           <h1 className="text-5xl font-black wrap-anywhere text-accent">{person?.name}</h1>
-          <p className="max-w-xs text-fg-muted">
-            Só {person?.name} deve olhar a tela. Quando estiver com o celular, toque para revelar.
-          </p>
+          <p className="max-w-xs text-fg-muted">{t.distribution.onlyLook(person?.name ?? '')}</p>
         </div>
-        <RevealButton onReveal={() => setPhase({ step: 'reveal', index: phase.index })} />
+        <RevealButton
+          label={t.distribution.revealButton}
+          onReveal={() => setPhase({ step: 'reveal', index: phase.index })}
+        />
       </Screen>
     )
   }
@@ -137,17 +138,17 @@ export default function DistributionPage({ session, soundEnabled, onBackToSetup,
         <div className="w-full rounded-card border border-accent/40 bg-surface p-6">
           {assignment?.reveal.kind === 'word' && (
             <>
-              <p className="text-fg-muted">Sua palavra é</p>
+              <p className="text-fg-muted">{t.distribution.yourWordIs}</p>
               <p className="mt-3 text-4xl font-black wrap-anywhere">{assignment.reveal.text}</p>
             </>
           )}
           {assignment?.reveal.kind === 'impostor' && (
             <>
-              <p className="text-fg-muted">Você é o</p>
-              <p className="mt-3 text-4xl font-black text-accent">IMPOSTOR</p>
+              <p className="text-fg-muted">{t.distribution.youAreThe}</p>
+              <p className="mt-3 text-4xl font-black text-accent">{t.distribution.impostorWord}</p>
               {assignment.reveal.hint && (
                 <p className="mt-5 border-t border-border pt-4">
-                  <span className="block text-sm text-fg-muted">Sua dica</span>
+                  <span className="block text-sm text-fg-muted">{t.distribution.yourHint}</span>
                   <span className="mt-1 block text-xl font-semibold wrap-anywhere">
                     {assignment.reveal.hint}
                   </span>
@@ -165,7 +166,7 @@ export default function DistributionPage({ session, soundEnabled, onBackToSetup,
             setPhase(isLast ? { step: 'done' } : { step: 'handoff', index: phase.index + 1 })
           }
         >
-          {isLast ? 'Ocultar e concluir' : 'Ocultar e passar o celular'}
+          {isLast ? t.distribution.hideAndFinish : t.distribution.hideAndPass}
         </Button>
       </Screen>
     )
@@ -181,10 +182,8 @@ export default function DistributionPage({ session, soundEnabled, onBackToSetup,
         <div className="flex size-20 items-center justify-center rounded-3xl bg-accent/15 text-accent">
           <PartyPopper className="size-10" aria-hidden="true" />
         </div>
-        <h1 className="text-3xl font-black">Todos já receberam!</h1>
-        <p className="max-w-xs text-fg-muted">
-          Todos os participantes já viram suas informações. A discussão pode começar.
-        </p>
+        <h1 className="text-3xl font-black">{t.distribution.doneTitle}</h1>
+        <p className="max-w-xs text-fg-muted">{t.distribution.doneDescription}</p>
       </div>
       <div className="flex flex-col gap-3">
         <Button
@@ -200,10 +199,15 @@ export default function DistributionPage({ session, soundEnabled, onBackToSetup,
           }}
           icon={<Eye className="size-6" aria-hidden="true" />}
         >
-          {session.impostorCount === 1 ? 'Revelar o impostor' : 'Revelar os impostores'}
+          {t.distribution.revealImpostor(session.impostorCount)}
         </Button>
-        <Button fullWidth variant="ghost" onClick={handleHome} icon={<Home className="size-5" aria-hidden="true" />}>
-          Encerrar e voltar ao início
+        <Button
+          fullWidth
+          variant="ghost"
+          onClick={handleHome}
+          icon={<Home className="size-5" aria-hidden="true" />}
+        >
+          {t.distribution.endAndHome}
         </Button>
       </div>
     </Screen>
@@ -220,7 +224,7 @@ function Stat({ label, value }: { label: string; value: string }) {
 }
 
 /** Botão com breve atraso, evitando que um toque duplo revele a informação ao próximo jogador sem querer. */
-function RevealButton({ onReveal }: { onReveal: () => void }) {
+function RevealButton({ label, onReveal }: { label: string; onReveal: () => void }) {
   const [armed, setArmed] = useState(false)
   useEffect(() => {
     const t = window.setTimeout(() => setArmed(true), 700)
@@ -235,7 +239,7 @@ function RevealButton({ onReveal }: { onReveal: () => void }) {
       onClick={onReveal}
       icon={armed ? <Eye className="size-6" aria-hidden="true" /> : <ArrowRight className="size-6" aria-hidden="true" />}
     >
-      Revelar minha informação
+      {label}
     </Button>
   )
 }

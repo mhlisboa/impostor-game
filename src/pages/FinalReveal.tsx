@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import Button from '../components/Button.tsx'
 import Screen from '../components/Screen.tsx'
 import type { GameSession } from '../features/game/engine.ts'
+import { useI18n } from '../i18n/index.ts'
 import { REVEAL_SUSPENSE_MS } from '../utils/sound.ts'
 
 interface Props {
@@ -13,11 +14,12 @@ interface Props {
 
 /** Final da distribuição: suspense animado seguido da revelação dos impostores e da(s) palavra(s). */
 export default function FinalReveal({ session, onNewGame, onHome }: Props) {
+  const { t } = useI18n()
   const [stage, setStage] = useState<'suspense' | 'shown'>('suspense')
 
   useEffect(() => {
-    const t = window.setTimeout(() => setStage('shown'), REVEAL_SUSPENSE_MS)
-    return () => window.clearTimeout(t)
+    const timer = window.setTimeout(() => setStage('shown'), REVEAL_SUSPENSE_MS)
+    return () => window.clearTimeout(timer)
   }, [])
 
   if (stage === 'suspense') {
@@ -25,7 +27,7 @@ export default function FinalReveal({ session, onNewGame, onHome }: Props) {
       <Screen className="items-center justify-center gap-8 text-center">
         <VenetianMask className="size-28 animate-suspense text-accent" aria-hidden="true" />
         <p role="status" className="text-2xl font-bold">
-          {session.impostorCount === 1 ? 'Revelando o impostor…' : 'Revelando os impostores…'}
+          {t.finalReveal.suspense(session.impostorCount)}
         </p>
       </Screen>
     )
@@ -38,7 +40,7 @@ export default function FinalReveal({ session, onNewGame, onHome }: Props) {
     <Screen className="justify-between gap-6">
       <div className="flex flex-1 flex-col items-center justify-center gap-6 text-center">
         <p className="animate-rise text-sm font-semibold tracking-wide text-fg-muted uppercase">
-          {impostors.length === 1 ? 'O impostor era' : 'Os impostores eram'}
+          {t.finalReveal.impostorWas(impostors.length)}
         </p>
 
         <ul className="flex w-full flex-col gap-3">
@@ -58,22 +60,22 @@ export default function FinalReveal({ session, onNewGame, onHome }: Props) {
           style={{ animationDelay: `${600 + impostors.length * 250}ms` }}
           className="w-full animate-rise rounded-card border border-border bg-surface p-5 text-left"
         >
-          <p className="text-xs text-fg-muted uppercase">A palavra era</p>
+          <p className="text-xs text-fg-muted uppercase">{t.finalReveal.wordWas}</p>
           <p className="mt-1 text-2xl font-bold wrap-anywhere">{word.text}</p>
 
           <div className="mt-4 border-t border-border pt-4">
             <p className="text-xs text-fg-muted uppercase">
-              {impostors.length === 1 ? 'O impostor recebeu' : 'Os impostores receberam'}
+              {t.finalReveal.impostorReceived(impostors.length)}
             </p>
-            {session.mode === 'none' && <p className="mt-1 text-lg">Nenhuma palavra</p>}
+            {session.mode === 'none' && <p className="mt-1 text-lg">{t.finalReveal.noWord}</p>}
             {session.mode === 'hint' && (
               <p className="mt-1 text-lg wrap-anywhere">
-                Dica: <strong>{word.hint}</strong>
+                {t.finalReveal.hintPrefix} <strong>{word.hint}</strong>
               </p>
             )}
             {session.mode === 'different' && (
               <p className="mt-1 text-lg wrap-anywhere">
-                Palavra diferente: <strong>{word.relatedText}</strong>
+                {t.finalReveal.differentPrefix} <strong>{word.relatedText}</strong>
               </p>
             )}
           </div>
@@ -88,10 +90,10 @@ export default function FinalReveal({ session, onNewGame, onHome }: Props) {
           icon={<RotateCcw className="size-6" aria-hidden="true" />}
           onClick={onNewGame}
         >
-          Nova partida
+          {t.finalReveal.newGame}
         </Button>
         <Button fullWidth variant="ghost" icon={<Home className="size-5" aria-hidden="true" />} onClick={onHome}>
-          Voltar ao início
+          {t.finalReveal.backHome}
         </Button>
       </div>
     </Screen>
